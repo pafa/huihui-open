@@ -1,0 +1,48 @@
+#profile-dialog { width:min(27rem,calc(100% - 24px)); max-height:calc(100dvh - 24px); margin:auto; padding:0; overscroll-behavior:contain; border:1px solid var(--line); border-radius:16px; background:var(--paper); color:var(--body); box-shadow:0 14px 60px rgb(40 36 28/.12) }
+#profile-dialog::backdrop { background:rgb(35 32 28/.34) }
+#profile-form { padding:clamp(18px,4vw,28px); padding-bottom:0 }
+#profile-dialog { scroll-padding-block:12px 80px }
+#profile-form :where(h2,p,fieldset) { margin:0 }
+.profile-header,.profile-photo,#profile-form footer { display:flex; align-items:center; gap:12px }
+.profile-header { justify-content:space-between; align-items:flex-start }
+.profile-header h2 { color:var(--ink); font:500 24px/1.4 var(--display) }
+.profile-header p { font-size:var(--text-meta); color:var(--muted); margin-top:3px; overflow-wrap:anywhere }
+#profile-form button { min-height:40px; padding:5px 10px; color:var(--body); background:transparent; border:0; border-radius:var(--radius-control); font-size:var(--text-ui) }
+#profile-form button:hover:not(:disabled) { background:var(--soft) }
+#profile-close { display:grid; place-items:center; flex:none; width:40px }
+#profile-fields { min-width:0; border:0; padding:0; display:grid; gap:14px }
+.profile-photo { margin-block:18px 2px }
+.profile-photo > div { display:flex; flex-wrap:wrap; gap:2px }
+#profile-preview { width:60px; height:60px; font-size:24px }
+#profile-form #profile-upload { border:1px solid var(--rule) }
+#profile-form #profile-remove,.profile-field small { color:var(--muted); font-size:var(--text-meta); font-weight:400 }
+.profile-field { display:grid; gap:5px }
+.profile-field label { color:var(--ink); font-size:var(--text-ui); font-weight:500 }
+.profile-field :is(input,select,textarea) { min-width:0; width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--input); border-radius:8px; background:var(--ground); color:var(--body); font-size:16px }
+.profile-field textarea { resize:vertical; line-height:1.6 }
+.profile-feedback { color:var(--body); font-size:var(--text-ui) }
+#profile-message:not(:empty) { margin-top:12px }
+#profile-form #profile-reload { color:var(--action); text-decoration:underline }
+#profile-form footer { position:sticky; bottom:0; justify-content:flex-end; gap:8px; margin-top:8px; padding:12px 0; background:var(--paper); border-top:1px solid var(--line) }
+#profile-form footer button { min-height:44px; padding-inline:16px }
+#profile-form #profile-save { background:var(--action); color:white }
+#profile-form #profile-save:hover:not(:disabled) { background:color-mix(in srgb,var(--action) 88%,var(--ink)) }
+#profile-devices { margin-top:16px; border-top:1px solid var(--rule); font-size:var(--text-ui) }
+#profile-devices summary { cursor:pointer; padding-block:12px; color:var(--ink); font-weight:500 }
+#profile-device-list { padding:0; list-style:none; margin:0 }
+#profile-device-list li { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; padding-block:7px; overflow-wrap:anywhere }
+#profile-device-list small { display:block; color:var(--muted) }
+#profile-device-list li > span { color:var(--muted) }
+#profile-device-list button,#profile-device-refresh { color:var(--action); padding:4px 8px; min-height:44px }
+.device-actions { display:flex; margin-inline-start:auto }
+#profile-device-list button:last-child { color:var(--muted) }
+#profile-discard { width:min(21rem,calc(100% - 32px)); padding:22px; border:1px solid var(--line); border-radius:var(--radius-sheet); background:var(--paper); color:var(--ink) }
+#profile-discard::backdrop { background:rgb(35 32 28/.26) }
+#profile-discard h3 { margin:0 0 16px; font:550 18px/1.6 var(--sans) }
+#profile-discard div { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap }
+#profile-discard button { min-height:44px; padding:0 12px; border:0; border-radius:var(--radius-control); color:var(--action); background:transparent; font-size:var(--text-ui) }
+#profile-discard #profile-continue { color:var(--ink); background:var(--soft) }
+#profile-discard button:hover { text-decoration:underline; text-underline-offset:4px }
+@media(max-height:380px) {
+  #profile-form footer { padding-block:6px }
+}

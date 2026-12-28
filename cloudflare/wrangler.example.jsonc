@@ -1,0 +1,47 @@
+{
+  "name": "notebook-example",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-08-26",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./build/assets",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "HuihuiNotebook"
+      ]
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NOTEBOOK",
+        "class_name": "HuihuiNotebook"
+      }
+    ]
+  },
+  "vars": {
+    "PUBLIC_HOST": "notebook.example.invalid",
+    "SHITI_PROVIDER": "offline",
+    "MIGRATION_SCOPE": "notebook-example"
+  },
+  "observability": {
+    "enabled": false
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "$schema": "./node_modules/wrangler/config-schema.json"
+}

@@ -1,0 +1,62 @@
+{
+  "instructions": "附图按 pageNumbers 所列的原卷绝对页号排列。逐页找齐 targetStartPages 中各页起始的全部可评题与小问，逐题核实后输出；其余页只用于关联题干、共享材料、图表与真实作答。跨页题只归题干开始的原页，独立编号的小问按小问题干起始页；page、inkPage、sourcePages 全为原卷绝对页号。沿用 knownItems 的题号。完成后重新对照原图，在 pageChecks 中逐个列出每一目标页及其完整小问号，纯续页、作答页或空白页列空 numbers；逐页清单须与 items 一一对应。completedItem 是本次已经核准的小问，从 items 和 pageChecks 中排除；其它任何小问均不得省略。若发现需要本组未附的材料或作答页，返回 uncertain，不猜测。",
+  "auditInstructions": "pageChecks 必须按原页独立复读题号、题干和作答后填写，不能从 items 抄回清单。包括 completedItem 在内，有小问时用完整编号（如 3(1)、3(2)、4(1)），只列可独立批改的小问，不能重复列母题。检查大题连续性时计入这些小问所属的大题，再分别检查同一题的小问是否跳号（如 1、3 或 5(1)、5(3)）。发现漏题先补全；原图确实跳号才填 jumpVerified=true，其余填 false。不要编造题目。若题面存在但字迹或证据不清，保留该小问并标为 uncertain。需要其他未附页面或无法确认清单完整时将 complete 填 false，其他情况填 true。",
+  "retryInstructions": "上次输出未通过核对。重新按原图逐题确认大题和各小问归属，同页的小问需区分母题编号，题号不得重复。沿用已核准的编号。若要求 pageChecks，须独立复查每页的题号与覆盖范围，核对清单和结果一一对应。不可补造缺题或强行确认跳号。逐题独立验算，禁止使用 calculate，无法可靠判断时填 uncertain。批注框 box 全部留空数组。",
+  "schema": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer"
+        },
+        "complete": { "type": "boolean" },
+        "jumpVerified": { "type": "boolean" },
+        "numbers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "page",
+        "numbers",
+        "complete",
+        "jumpVerified"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "firstItemInstructions": "这是作业首项核对。附图包含全部原页。先找到一道材料、要求和作答均清楚的小问，优先可独立核验的题。仅完整批改这一道，立即在 items 中输出它的真实判定，不先逐题解整份作业。没有可确定的小问可输出空 items。随后只做页面索引，不批其余题：pagePlan 按原页列齐每页起始的所有小问号 numbers 并保持原题顺序（包含已判题，纯续页或单独的作答页列空）；contextPages 为核对本页各小问所需页码的并集，包括题干、共享材料、续页和实际答题页及本页。有任何关联不确定，contextPages 填空数组。页码皆为原卷绝对值。",
+  "firstItemSchema": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer"
+        },
+        "numbers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contextPages": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "page",
+        "numbers",
+        "contextPages"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "compactMaxBytes": 131072
+}

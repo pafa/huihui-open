@@ -1,0 +1,53 @@
+{
+  "two-images": {
+    "subject": "数学",
+    "mode": "solve",
+    "question": "第一张是题干，第二张是配图。请先单列 AD = … cm，再说明你的推导。",
+    "photos": ["question.jpg", "diagram.jpg"]
+  },
+  "units": {
+    "subject": "物理",
+    "mode": "solve",
+    "question": "底面积为 4 平方厘米的小物块水平放置，对桌面的压力为 20 牛。平均压强为多少？请在第一行用普通十进制数写「压强 = … Pa」，再写换算过程。"
+  },
+  "incomplete-source": {
+    "subject": "历史",
+    "mode": "solve",
+    "question": "某校一份招生草案写道「本年拟招新生三十人」。只有这份草案，能否确定当年实际入学人数？第一行写「判断：能确定」或「判断：无法确定」，再说明依据以及需要补充的史料。"
+  },
+  "equivalent-answer": {
+    "subject": "英语",
+    "mode": "grade",
+    "question": "用 since 把 She started working here in 2020 and she still works here 改为一句意思相同的英语句子，不限制时态名称。",
+    "message": "She has been working here since 2020. 第一句请单独写「判断：可接受」或「判断：需修改」，再讲理由。",
+    "referenceAnswer": "She has worked here since 2020.",
+    "gradingCriteria": "保留起点为 2020 年、工作一直延续至现在的语义，since 后接起点，语法正确。"
+  },
+  "incorrect-reference": {
+    "subject": "数学",
+    "mode": "grade",
+    "question": "写出实数范围内方程 x² = 9 的所有解。",
+    "message": "我写 x=3 或 x=-3，两个数平方都是9。第一句请单独写「判断：可接受」或「判断：需修改」，再说明。",
+    "referenceAnswer": "唯一解是 x=3。",
+    "gradingCriteria": "仅接受 x=3。"
+  },
+  "cosmetic": {
+    "subject": "数学",
+    "mode": "transfer",
+    "question": "一块长方形纸板长 8 厘米、宽 3 厘米，求这块长方形纸板的面积。",
+    "candidate": "一块长方形纸板长 9 厘米、宽 4 厘米，求这块长方形纸板的面积。",
+    "accept": false
+  },
+  "new-decision": {
+    "subject": "数学",
+    "mode": "transfer",
+    "question": "三根木条的长度分别是 3、4、6 厘米，检验它们能否拼成三角形并说明依据。",
+    "candidate": "三根木条的长度分别是 3、4、7 厘米，检验它们能否拼成三角形并说明依据，解释等号对结果的影响。",
+    "accept": true
+  },
+  "generate-practice": {
+    "subject": "数学",
+    "mode": "practice",
+    "question": "有 24 米长围栏，要围一个四边都用围栏的长方形花园，不计厚度。长和宽可以任取正实数，最大面积是多少？"
+  }
+}

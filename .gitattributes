@@ -1,0 +1,2 @@
+# Preserve the byte-for-byte licenses in the pinned Mozilla distribution.
+web/vendor/pdfjs-5.6.205/**/LICENSE* -whitespace

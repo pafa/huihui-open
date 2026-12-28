@@ -1,0 +1,30 @@
+{
+  "name": "huihui-cloudflare",
+  "version": "0.14.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 -B build.py",
+    "dev": "python3 -B build.py && node scripts/dev.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "imports": {
+    "#jpeg-wasm": {
+      "workerd": "./src/jpeg-wasm.js",
+      "worker": "./src/jpeg-wasm.js",
+      "browser": "./src/jpeg-wasm.js",
+      "node": "./tests/jpeg-wasm.mjs",
+      "default": "./src/jpeg-wasm.js"
+    }
+  },
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "@jsquash/jpeg": "1.6.0"
+  },
+  "overrides": {
+    "miniflare": { "ws": "8.23.0" }
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

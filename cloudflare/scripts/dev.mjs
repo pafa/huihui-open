@@ -1,0 +1,50 @@
+// Never load Wrangler credentials, a login profile, .dev.vars or inherited API keys.
+import {readFile} from "node:fs/promises";
+import {parseArgs, parseEnv} from "node:util";
+import {configured} from "../src/compatible.js";
+import {compileWorker, localWorker, seedPreview} from "./local-runtime.mjs";
+
+const {values} = parseArgs({options:{port:{type:"string",default:"8787"}, "model-file":{type:"string"}}});
+const port = Number(values.port);
+if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("端口应在 1024 至 65535 之间。");
+const host = "127.0.0.1:" + port;
+const scope = "notebook-local-preview";
+const bindings = {PUBLIC_HOST:host, MIGRATION_SCOPE:scope, SHITI_PROVIDER:"offline"};
+let outboundService;
+if (values["model-file"]) {
+  const input = parseEnv(await readFile(values["model-file"], "utf8"));
+  const compatible = input.SHITI_PROVIDER === "compatible";
+  if (!compatible && input.SHITI_PROVIDER !== "openai") throw new Error("请在模型文件中明确指定 SHITI_PROVIDER。");
+  const required = compatible ? ["HUIHUI_API_KEY","HUIHUI_BASE_URL","HUIHUI_MODEL"] : ["OPENAI_API_KEY"];
+  if (required.some(key => !input[key]?.trim())) throw new Error("缺少模型配置，请参阅 docs/models.md。");
+  for (const key of ["SHITI_PROVIDER", ...required]) bindings[key] = input[key];
+  const target = URL.parse(compatible ? input.HUIHUI_BASE_URL : "https://api.openai.com");
+  if (!configured(bindings) || !target) {
+    throw new Error("模型配置无效，请检查 HTTPS 模型地址、名称和密钥。");
+  }
+  outboundService = request => {
+    if (request.method !== "POST" || new URL(request.url).origin !== target.origin) {
+      throw new Error("预览只允许请求所选模型服务。");
+    }
+    const headers = new Headers();
+    for (const name of ["Authorization","Content-Type","Idempotency-Key"]) {
+      if (request.headers.has(name)) headers.set(name, request.headers.get(name));
+    }
+    return fetch(request.url, {method:request.method, headers, body:request.body,
+      duplex:"half", redirect:"error", signal:request.signal});
+  };
+  console.log("已启用模型服务，提交的内容可能发往", target.origin);
+}
+const modules = await compileWorker();
+// No persistence path. Miniflare owns the temporary directory and removes it on exit.
+const runtime = localWorker({modules, bindings, port, https:true, outboundService});
+try {
+  const {origin} = await runtime.ready;
+  const account = await seedPreview(runtime, scope, origin);
+  console.log("本机临时演示", origin, "（本地开发证书）");
+  console.log("账号", account.username, "  本次密码", account.password);
+  console.log("只使用合成样本。Ctrl+C 结束演示并清理临时库。");
+} catch (error) {
+  await runtime.dispose();
+  throw error;
+}

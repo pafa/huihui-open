@@ -1,0 +1,17 @@
+{
+  "name": "huihui-ui-build",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --import tsx build.tsx",
+    "check": "node --import tsx build.tsx --check"
+  },
+  "devDependencies": {
+    "@radix-ui/react-slot": "1.2.3",
+    "class-variance-authority": "0.7.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.20.6"
+  }
+}

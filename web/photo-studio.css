@@ -1,0 +1,162 @@
+.photo-studio {
+  width: min(59rem, calc(100% - 2rem));
+  height: min(48rem, calc(100dvh - 2rem));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink, #22211f);
+  background: var(--paper, #fffefa);
+  border: 1px solid var(--line, #e0dcd5);
+  border-radius: var(--radius-sheet, 16px);
+  box-shadow: 0 1rem 5rem #19171438;
+}
+.photo-studio[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.photo-studio::backdrop { background: #171715ad; }
+.ps-header, .ps-footer {
+  padding: .65rem clamp(1rem, 2.8vw, 1.65rem);
+}
+.ps-header, .ps-tools {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.ps-header { justify-content: space-between; }
+.ps-header h2 {
+  margin: 0;
+  font: 550 1.25rem/1.3 var(--sans, system-ui);
+}
+.ps-header button, .ps-tools button {
+  min-height: 44px;
+  padding: .42rem .86rem;
+  border: 1px solid var(--line, #e0dcd5);
+  border-radius: var(--radius-control, 8px);
+  color: var(--ink, #22211f);
+  background: transparent;
+  font: 500 .9375rem/1.35 var(--sans, system-ui);
+  touch-action: manipulation;
+}
+.ps-header .ps-close {
+  color: var(--muted, #696660);
+  border-color: transparent;
+}
+.ps-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #292a28;
+  isolation: isolate;
+}
+.ps-bounds {
+  position: absolute;
+  inset: 23px;
+  display: grid;
+  place-items: center;
+}
+.ps-frame {
+  position: relative;
+  flex: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ps-frame canvas, .ps-frame video, .ps-outline {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ps-frame canvas { cursor: crosshair; }
+.ps-outline {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.ps-outline path { fill: #13171580; }
+.ps-outline polygon {
+  fill: none;
+  stroke: #ffc9a4;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.ps-outline.ps-guide polygon { stroke: white; stroke-dasharray: 9 6; }
+.ps-outline.ps-guide path { fill: #17171533; }
+.ps-corner {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.ps-corner::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #984427;
+  box-shadow: 0 1px 4px #17171588;
+}
+.ps-corner:active { cursor: grabbing; }
+.ps-corner:active::after, .ps-corner:focus-visible::after { background: #532511; }
+.ps-corner:focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
+.ps-footer {
+  display: grid;
+  gap: .45rem;
+  padding-block-end: 1rem;
+}
+.ps-hint {
+  margin: 0;
+  color: var(--muted, #696660);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.ps-tools { flex-wrap: wrap; }
+.ps-tools .ps-primary {
+  order: 1;
+  min-width: 6rem;
+  margin-inline-start: auto;
+  border-color: transparent;
+  background: var(--action, #a44e35);
+  color: white;
+}
+@media (max-width: 42rem), (max-height: 32rem) {
+  .photo-studio {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .ps-header, .ps-footer {
+    padding-inline-start: max(.75rem, env(safe-area-inset-left));
+    padding-inline-end: max(.75rem, env(safe-area-inset-right));
+  }
+  .ps-header { padding-block: max(.25rem, env(safe-area-inset-top)) .25rem; }
+  .ps-footer { padding-block: .45rem max(.5rem, env(safe-area-inset-bottom)); }
+  .ps-tools { gap: .35rem; }
+  .ps-tools button { padding-inline: .6rem; }
+  .ps-tools .ps-primary { min-width: 5rem; }
+}
+@media (max-width: 21rem) {
+  .ps-tools button { padding-inline: .45rem; font-size: .875rem; }
+  .ps-tools .ps-primary { min-width: 4rem; }
+}
+.ps-empty {
+  position: absolute;
+  color: #cdcac4;
+  font-size: 1rem;
+}
+.ps-frame:not([hidden]) + .ps-empty { display: none; }

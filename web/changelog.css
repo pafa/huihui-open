@@ -1,0 +1,38 @@
+#changelog-page { width:min(100%,45rem); margin-inline:auto; min-width:0; padding-block:var(--page-start) var(--section-gap); color:var(--body) }
+#changelog-page button { display:inline-flex; align-items:center; gap:8px; min-height:var(--control-height); padding:0 8px; border:0; border-radius:var(--radius-control); background:transparent; color:var(--muted); font:500 var(--text-ui)/1.5 var(--sans) }
+#changelog-page button:hover { color:var(--action); background:var(--soft) }
+.changes-back { margin-inline-start:-8px }
+.changes-back::before { content:""; width:8px; height:8px; border:solid currentColor; border-width:0 0 1.5px 1.5px; transform:rotate(45deg) }
+.changes-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin:clamp(12px,2vw,22px) 0 22px }
+#changelog-title { margin:0; font:550 var(--text-title)/var(--leading-title) var(--display); letter-spacing:-.035em; color:var(--ink) }
+#changelog-title:focus { outline:0 }
+.changes-feedback { display:flex; align-items:baseline; gap:6px; margin-inline-start:auto }
+.changes-list { overflow-wrap:anywhere }
+.changes-list section { padding:22px 0; border-top:1px solid var(--line) }
+.changes-list > section { padding-bottom:30px }
+.changes-list h2 { margin:0; font:550 18px/1.6 var(--sans); letter-spacing:-.015em; color:var(--ink); text-wrap:pretty }
+.changes-list > section h2 { font-size:clamp(19px,1.7vw,22px) }
+.changes-date,.changes-list summary span { color:var(--muted); font:400 var(--text-meta)/1.7 var(--sans); font-variant-numeric:tabular-nums }
+.changes-date { margin-top:6px }
+.changes-list p { margin:10px 0 0; font-size:var(--text-body); line-height:1.85 }
+.changes-list details { border-top:1px solid var(--line) }
+.changes-list summary { cursor:pointer; display:flex; align-items:center; gap:12px; min-height:60px; color:var(--ink); font-weight:550 }
+.changes-list summary::-webkit-details-marker { display:none }
+.changes-list summary span { margin-left:auto }
+.changes-list summary::after { content:""; width:7px; height:7px; border:solid var(--muted); border-width:0 1.5px 1.5px 0; margin:-4px 5px 0 0; transform:rotate(45deg) }
+.changes-list details[open] summary::after { margin-top:4px; transform:rotate(-135deg) }
+.changes-list summary:hover { color:var(--action) }
+.changes-status { margin:0; font-size:var(--text-ui) }
+.changes-status:empty { display:none }
+.changes-placeholder { min-height:129px }
+.changes-placeholder > span { width:87px; height:8px; margin-block:9px }
+.changes-placeholder div > span:first-child { height:13px; width:112px; margin-block:6px 16px }
+.changes-placeholder:nth-child(2) div > span:first-child { width:95px }
+.changes-placeholder div > span:nth-child(2) { width:89%; margin-block-end:13px }
+.changes-placeholder div > span:last-child { width:62% }
+.changes-placeholder:nth-child(2) div > span:nth-child(2) { width:73% }
+@media(max-width:560px) {
+  .changes-list section { padding:18px 0 }
+  .changes-placeholder { min-height:132px }
+  .changes-placeholder > span { width:70px; height:7px; margin-block:5px 7px }
+}

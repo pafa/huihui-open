@@ -212,10 +212,14 @@
   .thread-source .study-picture { padding:6px 16px 16px; border:1px solid var(--line); border-radius:var(--radius-sheet); background:var(--paper); }
 }
 @media(max-width:740px) {
-  body:has(#detail:not([hidden]) .study-detail-top) #mobile-bar { height:0; border:0; }
-  body:has(#detail:not([hidden]) .study-detail-top) #mobile-bar > :not(#mobile-menu) { display:none; }
-  body:has(#detail:not([hidden]) .study-detail-top) #mobile-menu { position:absolute; left:calc(var(--page-gutter) - 8px); top:4px; }
-  .study-detail-top { top:0; gap:4px; min-height:52px; padding-left:44px; margin-right:-6px; border-bottom:1px solid var(--line); }
+  .study-detail-top { gap:4px; min-height:52px; margin-right:-6px; border-bottom:1px solid var(--line); }
+  /* Share the title row with the menu only when no notice precedes the question. */
+  body:has(#detail:not([hidden]) .study-detail-top):not(:has(:is(#model-note,#preview-note):not([hidden]))) {
+    & #mobile-bar { height:0; border:0; }
+    & #mobile-bar > :not(#mobile-menu) { display:none; }
+    & #mobile-menu { position:absolute; left:calc(var(--page-gutter) - 8px); top:4px; }
+    & .study-detail-top { top:0; padding-left:44px; }
+  }
   .study-chat-status { gap:0; }
   .study-crumb { gap:0; }
   .study-crumb button .icon { display:none; }

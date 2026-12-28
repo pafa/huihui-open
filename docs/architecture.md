@@ -2,7 +2,7 @@
 
 [首页](../README.md) · [模型协议](models.md) · [备份与恢复](backup.md)
 
-浏览器只连接当前题本服务。部署者选择本机 Python 服务或 Cloudflare Worker。两者共享网页、教学规则与数据结构，分别维护自己的数据库和会话。
+浏览器把普通学习请求和语音转写录音交给当前题本服务。启用原生实时通话时，浏览器还会通过 WebRTC 与语音服务建立直接媒体连接。部署者选择本机 Python 服务或 Cloudflare Worker。两者共享网页、教学规则与数据结构，分别维护自己的数据库和会话。
 
 ```mermaid
 flowchart TD

@@ -179,7 +179,7 @@ test("daily packet counts deduplicate the same material while mastery direction 
 });
 
 test("solve to daily report through the real learning queue with synthetic model responses",async t=>{
-  const {activity,store,storage}=fixture(t),uid="a",rid=id(),eid=id(),env={SHITI_PROVIDER:"openai", OPENAI_API_KEY:"synthetic"};
+  const {activity,store,storage}=fixture(t),uid="a",rid=id(),eid=id(),env={HUIHUI_OPEN_PROVIDER:"openai", OPENAI_API_KEY:"synthetic"};
   store.sql.exec("INSERT INTO huihui_store_meta(name,value) VALUES('activatedDate',?)",date(Date.now()));
   const item={id:rid,question:"合成练习：8 加 5 等于多少？",created:Date.now(),known:false,events:[{id:eid,mode:"solve",created:Date.now()}]};
   store.put(uid,rid,item);

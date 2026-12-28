@@ -7,7 +7,7 @@ import { NotebookStore, derivedId } from "../src/notebook.js";
 import { makeSqlStorage } from "./sql-storage.mjs";
 import { responseBody, decisionBody } from "./learning-fixtures.mjs";
 
-const env = { SHITI_PROVIDER:"openai", OPENAI_API_KEY:"synthetic" };
+const env = { HUIHUI_OPEN_PROVIDER:"openai", OPENAI_API_KEY:"synthetic" };
 const uid = "synthetic-a", other = "synthetic-b";
 const id = () => crypto.randomUUID();
 const unpack = (item, turn) => ({ mode: turn.mode, recordId: item.id, eventId: turn.id,

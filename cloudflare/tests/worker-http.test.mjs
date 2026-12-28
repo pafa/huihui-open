@@ -36,7 +36,7 @@ test("the actual public Worker serves its build, enforces its host and account, 
     const runtime = localWorker({
       modules, directory:path.join(folder,scope),
       bindings:{HUIHUI_ACCESS_ISSUER:accessIssuer,HUIHUI_ACCESS_AUD:accessAud,HUIHUI_ACTIVITY_REVIEWER:accessEmail,PUBLIC_HOST:"notebook.example",MIGRATION_SCOPE:scope,
-        ...(provider && {SHITI_PROVIDER:"openai", OPENAI_API_KEY:"synthetic"}),...(webhook && {HUIHUI_ACTIVITY_SLACK_WEBHOOK:webhook})},
+        ...(provider && {HUIHUI_OPEN_PROVIDER:"openai", OPENAI_API_KEY:"synthetic"}),...(webhook && {HUIHUI_ACTIVITY_SLACK_WEBHOOK:webhook})},
       outboundService:req => {
         if (req.url === accessIssuer+"/cdn-cgi/access/certs") return Response.json({keys:[cert]});
         if (provider) return provider(req);
@@ -53,7 +53,7 @@ test("the actual public Worker serves its build, enforces its host and account, 
     const scope = "isolated-preview";
     let calls = 0;
     const app = localWorker({modules, directory:path.join(folder,scope),
-      bindings:{PUBLIC_HOST:"notebook.example", MIGRATION_SCOPE:scope, SHITI_PROVIDER:"offline", OPENAI_API_KEY:"unused"},
+      bindings:{PUBLIC_HOST:"notebook.example", MIGRATION_SCOPE:scope, HUIHUI_OPEN_PROVIDER:"offline", OPENAI_API_KEY:"unused"},
       outboundService:() => { calls++; throw new Error("Unexpected preview traffic"); }});
     t.after(() => app.dispose());
     const account = await seedPreview(app, scope, origin);

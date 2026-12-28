@@ -154,7 +154,7 @@ _photo_lock = threading.Lock()
 
 
 def validate_provider():
-    provider = os.environ.get("SHITI_PROVIDER", "offline")
+    provider = os.environ.get("HUIHUI_OPEN_PROVIDER", "offline")
     if provider == "compatible":
         try:
             compatible_settings(os.environ)
@@ -168,8 +168,8 @@ def validate_provider():
     key = os.environ.get("OPENAI_API_KEY", "")
     if not re.fullmatch(r"[!-~]+", key):
         raise TutorError(503, "OpenAI API 的服务端凭据缺失或格式无效，请联系管理员。")
-    model = os.environ.get("SHITI_OPENAI_MODEL", DEFAULT_MODEL)
-    effort = os.environ.get("SHITI_OPENAI_REASONING", "xhigh")
+    model = os.environ.get("HUIHUI_OPENAI_MODEL", DEFAULT_MODEL)
+    effort = os.environ.get("HUIHUI_OPENAI_REASONING", "xhigh")
     if not NATIVE_MODEL.fullmatch(model) or effort not in {"high", "xhigh", "max"}:
         raise TutorError(503, "OpenAI API 的模型或推理档位配置无效，请联系管理员。")
     api_proxy()
@@ -539,8 +539,8 @@ def model_output(instructions, material, photos, output_schema=None, *, on_delta
         except (IndexError, KeyError, AttributeError, TypeError, ValueError, OverflowError, RecursionError):
             raise TutorError(502, "模型返回格式不符合要求，请检查模型能力或重试。", model_category="invalid_output") from None
     payload = {
-        "model": os.environ.get("SHITI_OPENAI_MODEL", DEFAULT_MODEL),
-        "reasoning": {"effort": reasoning or os.environ.get("SHITI_OPENAI_REASONING", "xhigh")},
+        "model": os.environ.get("HUIHUI_OPENAI_MODEL", DEFAULT_MODEL),
+        "reasoning": {"effort": reasoning or os.environ.get("HUIHUI_OPENAI_REASONING", "xhigh")},
         "instructions": instructions,
         "input": [{"role": "user", "content": content}],
         "store": False,

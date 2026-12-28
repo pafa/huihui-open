@@ -47,7 +47,7 @@ class CompatibilityTests(unittest.TestCase):
         thread.start()
         self.addCleanup(thread.join, 2)
         self.addCleanup(server.shutdown)
-        self.settings = {"SHITI_PROVIDER": "compatible", "HUIHUI_MODEL": "org/model:7b",
+        self.settings = {"HUIHUI_OPEN_PROVIDER": "compatible", "HUIHUI_MODEL": "org/model:7b",
                          "HUIHUI_BASE_URL": f"http://127.0.0.1:{server.server_port}/v1/", "HUIHUI_API_KEY": ""}
 
     def test_offline_even_if_an_unrelated_key_exists(self):
@@ -110,7 +110,7 @@ class CompatibilityTests(unittest.TestCase):
             model_settings.save_settings(self.settings)
             target = model_settings.config_path()
             self.assertEqual(target.stat().st_mode & 0o777, 0o600)
-            with patch.dict(os.environ, SHITI_PROVIDER="offline"):
+            with patch.dict(os.environ, HUIHUI_OPEN_PROVIDER="offline"):
                 model_settings.load_settings()
                 self.assertNotIn("HUIHUI_BASE_URL", os.environ)
             target.chmod(0o644)
@@ -120,3 +120,19 @@ class CompatibilityTests(unittest.TestCase):
             model_settings.load_settings()
             self.assertEqual(tutor.validate_provider(), "compatible")
             self.assertEqual(os.environ["HUIHUI_API_KEY"], "")
+
+    def test_worker_profile_is_atomic_and_independent_of_local_settings(self):
+        with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
+            model_settings.save_settings({"HUIHUI_OPEN_PROVIDER":"offline"})
+            private = model_settings.config_path(worker=True)
+            for invalid in [self.settings, {**self.settings, "HUIHUI_API_KEY":"synthetic"}]:
+                with self.assertRaises(ValueError):
+                    model_settings.save_settings(invalid, worker=True)
+            self.assertFalse(private.exists())
+            remote = {**self.settings, "HUIHUI_BASE_URL":"https://models.example.test/v1",
+                      "HUIHUI_API_KEY":"synthetic"}
+            model_settings.save_settings(remote, worker=True)
+            self.assertEqual(private.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(json.loads(private.read_text()), remote)
+            self.assertEqual(json.loads(model_settings.config_path().read_text()), {"HUIHUI_OPEN_PROVIDER":"offline"})
+            self.assertEqual(self.calls, [])

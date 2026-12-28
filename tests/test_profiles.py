@@ -11,7 +11,7 @@ class ProfileTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        env = patch.dict(os.environ, {"SHITI_DATA_DIR": directory.name})
+        env = patch.dict(os.environ, {"HUIHUI_OPEN_DATA_DIR": directory.name})
         env.start()
         self.addCleanup(env.stop)
         with patch.object(accounts, "ITERATIONS", 2):

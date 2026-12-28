@@ -13,7 +13,7 @@ class VoiceTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
             return patcher.start()
 
-        enter(patch.dict(os.environ, SHITI_PROVIDER="openai", OPENAI_API_KEY="synthetic"))
+        enter(patch.dict(os.environ, HUIHUI_OPEN_PROVIDER="openai", OPENAI_API_KEY="synthetic"))
         enter(patch.dict(voice._windows, clear=True))
         self.sender = enter(patch.object(voice, "openai_request"))
         enter(patch.object(voice.accounts, "notebook_kind", return_value="question"))
@@ -58,7 +58,7 @@ class VoiceTests(unittest.TestCase):
     def test_no_implicit_voice_service_or_key_lookup(self):
         for provider, key in (("", "synthetic"), ("offline", "synthetic"), ("codex", "synthetic"),
                               ("compatible", "synthetic"), ("openai", "")):
-            with self.subTest(provider=provider), patch.dict(os.environ, SHITI_PROVIDER=provider, OPENAI_API_KEY=key):
+            with self.subTest(provider=provider), patch.dict(os.environ, HUIHUI_OPEN_PROVIDER=provider, OPENAI_API_KEY=key):
                 with self.assertRaises(TutorError) as error:
                     voice.run("u", "call", self.offer)
                 self.assertEqual(error.exception.status, 503)

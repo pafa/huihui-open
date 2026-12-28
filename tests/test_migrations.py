@@ -32,7 +32,7 @@ class MigrationTest(unittest.TestCase):
 
     def assert_refused_without_changes(self, path):
         original = path.read_bytes()
-        with patch.dict(os.environ, SHITI_DATA_DIR=str(path.parent)), patch.object(accounts, "ITERATIONS", 1):
+        with patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=str(path.parent)), patch.object(accounts, "ITERATIONS", 1):
             with self.assertRaises(sqlite3.DatabaseError):
                 accounts.has_accounts()
             with self.assertRaises(sqlite3.DatabaseError):
@@ -75,7 +75,7 @@ class MigrationTest(unittest.TestCase):
             INSERT INTO pictures(uid,id,jpeg) VALUES('u','pic',X'FFD8FFD9');
             INSERT INTO records(uid,id,image_id,body) VALUES('u','q','pic','{"question":"old"}');
         """)
-        with patch.dict(os.environ, SHITI_DATA_DIR=str(path.parent)), accounts.database() as db:
+        with patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=str(path.parent)), accounts.database() as db:
             self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (accounts.SCHEMA_VERSION,))
             self.assertEqual(db.execute("SELECT body FROM records").fetchone(), ('{"question":"old"}',))
             self.assertEqual(db.execute("SELECT jpeg FROM pictures").fetchone(), (b"\xff\xd8\xff\xd9",))
@@ -95,7 +95,7 @@ class MigrationTest(unittest.TestCase):
         with closing(connect(path)) as upgrader, ThreadPoolExecutor(max_workers=1) as pool:
             upgrader.execute("BEGIN IMMEDIATE")
             upgrader.execute("PRAGMA user_version=42")
-            with patch.dict(os.environ, SHITI_DATA_DIR=str(path.parent)), patch.object(sqlite3, "connect", traced_connect):
+            with patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=str(path.parent)), patch.object(sqlite3, "connect", traced_connect):
                 reader = pool.submit(accounts.has_accounts)
                 try:
                     self.assertTrue(waiting.wait(3))

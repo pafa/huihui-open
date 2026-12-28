@@ -47,7 +47,7 @@ function scriptedModel(t,responses) {
   });
   return calls;
 }
-const env={SHITI_PROVIDER:"openai", OPENAI_API_KEY:"synthetic"};
+const env={HUIHUI_OPEN_PROVIDER:"openai", OPENAI_API_KEY:"synthetic"};
 function streamFixture() {
   let controller;
   const body=new ReadableStream({start(c){ controller=c; }});

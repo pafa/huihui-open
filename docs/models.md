@@ -16,7 +16,7 @@
 
 向导生成 `~/.config/huihui-open/models.json`，目录和文件权限分别为 `0700` 与 `0600`。这是当前系统用户下本机服务的共享配置，**不随题本切换**。文件里有明文密钥。配置离线模式会替换当前文件，并不会吊销服务商发放的密钥。
 
-**切换前检查旧任务。** 启用模型可能恢复上次中断的处理或后台归类，包括此前存入题本的文字、图片和对话片段。需要检查旧题本时，请显式用 `SHITI_PROVIDER=offline` 启动，先不要配置外部服务。
+**切换前检查旧任务。** 启用模型可能恢复上次中断的处理或后台归类，包括此前存入题本的文字、图片和对话片段。需要检查旧题本时，请显式用 `HUIHUI_OPEN_PROVIDER=offline` 启动，先不要配置外部服务。
 
 ## 服务商与地址
 
@@ -36,20 +36,20 @@
 
 ## 配置方式与优先级
 
-| `SHITI_PROVIDER` | 适用端 | 行为 |
+| `HUIHUI_OPEN_PROVIDER` | 适用端 | 行为 |
 | --- | --- | --- |
 | `offline` | 本机和 Worker | 关闭模型。未设置提供方且无本机向导配置时默认如此。 |
-| `compatible` | 本机和 Worker | 使用 `HUIHUI_BASE_URL`、`HUIHUI_MODEL`、`HUIHUI_API_KEY`。均按同一个服务商配置。 |
+| `compatible` | 本机和 Worker | 使用 `HUIHUI_BASE_URL`、`HUIHUI_MODEL`、`HUIHUI_API_KEY`。本机可用向导或环境变量，Worker 将这三项和提供方一起存入一个 `HUIHUI_CHAT_CONFIG` Secret。 |
 | `openai` | 本机和 Worker | 使用 `OPENAI_API_KEY`，走原生 Responses 及专项接口。原生配置不会跟随自定义 Base URL。 |
 | `codex` | 仅本机 Python | 使用本机已登录的 CLI。需自行确认可用模型与登录权限，内容可能发往远程服务。 |
 
-本机一旦显式设置 `SHITI_PROVIDER`，会跳过整个向导文件，避免把某个服务的密钥拼到另一个服务的地址上。只设 `OPENAI_API_KEY` 不会自动启用 AI。向导保存后如果环境变量仍然优先，可在当前终端执行 `unset SHITI_PROVIDER` 再重启。一个终端跑多个实例时，建议分别指定提供方、数据目录和端口。
+本机一旦显式设置 `HUIHUI_OPEN_PROVIDER`，会跳过整个向导文件，避免把某个服务的密钥拼到另一个服务的地址上。只设 `OPENAI_API_KEY` 不会自动启用 AI。向导保存后如果环境变量仍然优先，可在当前终端执行 `unset HUIHUI_OPEN_PROVIDER` 再重启。手动配置时请在干净的终端中同时更换地址、模型和密钥，避免复用上个服务商的环境变量。一个终端跑多个实例时，须使用不同的数据目录和端口。离线模式只约束当前进程。
 
 本机免密示例，先替换模型名。下面使用临时题本，停止服务后请按需保留或清理该目录。
 
 ```bash
-export SHITI_DATA_DIR="$(mktemp -d)"
-export SHITI_PROVIDER=compatible
+export HUIHUI_OPEN_DATA_DIR="$(mktemp -d)"
+export HUIHUI_OPEN_PROVIDER=compatible
 export HUIHUI_BASE_URL=http://127.0.0.1:11434/v1
 export HUIHUI_MODEL='your-installed-model'
 export HUIHUI_API_KEY=''
@@ -64,7 +64,7 @@ python3 -B scripts/launch.py local --port 8756
 
 需要结构化输出的任务在指令中携带 JSON Schema，模型必须按约定返回对应的对象。会会校验必需字段、类型、枚举以及嵌套数组，随后执行学科、练习和批改规则。截断、拒答或结构错误会提示失败。服务端不会自动换到另一个模型供应商，不跟随重定向。
 
-原生模式对接口和模型权限的要求更高。解答、意图识别和语音使用不同的请求，分别见 [tutor.py](../tutor.py)、[intent.py](../intent.py) 和 [voice.py](../voice.py)。本机 `SHITI_OPENAI_MODEL` 控制主解答模型，`SHITI_OPENAI_REASONING` 可设为 `high`、`xhigh` 或 `max`，特定任务另有要求。专项接口可能不对所有账号开放。只具备通用聊天权限时请选择兼容模式。
+原生模式对接口和模型权限的要求更高。解答、意图识别和语音使用不同的请求，分别见 [tutor.py](../tutor.py)、[intent.py](../intent.py) 和 [voice.py](../voice.py)。本机 `HUIHUI_OPENAI_MODEL` 控制主解答模型，`HUIHUI_OPENAI_REASONING` 可设为 `high`、`xhigh` 或 `max`，特定任务另有要求。专项接口可能不对所有账号开放。只具备通用聊天权限时请选择兼容模式。
 
 ## 五步验收
 

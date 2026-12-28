@@ -1,15 +1,26 @@
 // Only Worker bindings may select a model or destination. Never forward native credentials.
 export function nativeMode(env) {
-  return env.SHITI_PROVIDER === "openai";
+  return env.HUIHUI_OPEN_PROVIDER === "openai";
 }
 
 export function configured(env) {
   if (nativeMode(env)) return Boolean(env.OPENAI_API_KEY);
-  return env.SHITI_PROVIDER === "compatible" && Boolean(chatConfig(env));
+  return env.HUIHUI_OPEN_PROVIDER === "compatible" && Boolean(chatConfig(env));
 }
 
 export function chatConfig(env) {
-  const {HUIHUI_BASE_URL: base, HUIHUI_MODEL: model, HUIHUI_API_KEY: key} = env;
+  // The URL, model and credential have one lifetime. Never mix separate bindings
+  // when a deployment switches providers while background work is in flight.
+  if (env.HUIHUI_OPEN_PROVIDER !== "compatible" || typeof env.HUIHUI_CHAT_CONFIG !== "string" ||
+      env.HUIHUI_CHAT_CONFIG.length > 16384) return null;
+  let settings;
+  try {
+    settings = JSON.parse(env.HUIHUI_CHAT_CONFIG);
+  } catch {
+    return null;
+  }
+  if (settings?.HUIHUI_OPEN_PROVIDER !== "compatible" || Object.keys(settings).length !== 4) return null;
+  const {HUIHUI_BASE_URL: base, HUIHUI_MODEL: model, HUIHUI_API_KEY: key} = settings;
   if (typeof base !== "string" || base.length > 512 ||
       !/^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-zA-Z0-9._~/-]*)?$/i.test(base) ||
       /(?:^|\/)\.{1,2}(?:\/|$)/.test(base) || /\/chat\/completions\/*$/.test(base) ||

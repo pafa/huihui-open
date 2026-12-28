@@ -7,12 +7,12 @@ import stat
 import tempfile
 from urllib.parse import urlsplit
 
-PROVIDER = "SHITI_PROVIDER"
+PROVIDER = "HUIHUI_OPEN_PROVIDER"
 NATIVE_MODEL = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9.:_-]{0,199}")
 FIELDS = {
     "offline": set(),
     "codex": set(),
-    "openai": {"OPENAI_API_KEY", "SHITI_OPENAI_MODEL"},
+    "openai": {"OPENAI_API_KEY", "HUIHUI_OPENAI_MODEL"},
     "compatible": {"HUIHUI_BASE_URL", "HUIHUI_MODEL", "HUIHUI_API_KEY"},
 }
 
@@ -59,12 +59,13 @@ def validate_file(settings):
     if provider == "compatible":
         compatible_settings(settings)
     if provider == "openai" and (not re.fullmatch(r"[!-~]{1,4096}", settings["OPENAI_API_KEY"])
-                                  or not NATIVE_MODEL.fullmatch(settings["SHITI_OPENAI_MODEL"])):
+                                  or not NATIVE_MODEL.fullmatch(settings["HUIHUI_OPENAI_MODEL"])):
         raise ValueError("请检查 OpenAI 模型名和密钥。")
 
 
-def config_path():
-    return Path.home() / ".config" / "huihui-open" / "models.json"
+def config_path(*, worker=False):
+    name = "worker.private.json" if worker else "models.json"
+    return Path.home() / ".config" / "huihui-open" / name
 
 
 def _private(info, mode):
@@ -72,9 +73,17 @@ def _private(info, mode):
         raise ValueError("请检查模型配置的所有者和权限。目录须为 0700，文件须为 0600。")
 
 
-def save_settings(settings):
+def save_settings(settings, *, worker=False):
     validate_file(settings)
-    target = config_path()
+    if worker:
+        if settings[PROVIDER] != "compatible":
+            raise ValueError("Worker 兼容配置只接受兼容接口。")
+        url, _, key = compatible_settings(settings)
+        if (url.scheme != "https" or url.hostname in ("localhost", "::1")
+                or url.hostname.startswith("127.") or not key
+                or not re.fullmatch(r"[a-zA-Z0-9.-]+", url.hostname)):
+            raise ValueError("Worker 需要远端 HTTPS 兼容地址和专属密钥。")
+    target = config_path(worker=worker)
     target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     _private(target.parent.lstat(), stat.S_IFDIR | 0o700)
     with tempfile.NamedTemporaryFile(dir=target.parent, delete=False, mode="w", encoding="utf-8") as stream:

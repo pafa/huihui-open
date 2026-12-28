@@ -8,7 +8,7 @@ import accounts
 
 class DeviceSessionsTest(unittest.TestCase):
     def test_old_and_new_logins_are_visible_and_revoked_individually(self):
-        with tempfile.TemporaryDirectory() as path, patch.dict(os.environ, SHITI_DATA_DIR=path), patch.object(accounts, "ITERATIONS", 2):
+        with tempfile.TemporaryDirectory() as path, patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=path), patch.object(accounts, "ITERATIONS", 2):
             for name in ("learner", "reader"):
                 accounts._owner_change("add", name, "private test phrase")
             user, mobile = accounts.login_session("learner", "private test phrase", "iPhone Safari/")

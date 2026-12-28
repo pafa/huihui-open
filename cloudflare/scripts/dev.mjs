@@ -1,5 +1,6 @@
 // Never load Wrangler credentials, a login profile, .dev.vars or inherited API keys.
-import {readFile} from "node:fs/promises";
+import {open} from "node:fs/promises";
+import {constants} from "node:fs";
 import {parseArgs, parseEnv} from "node:util";
 import {configured} from "../src/compatible.js";
 import {compileWorker, localWorker, seedPreview} from "./local-runtime.mjs";
@@ -9,15 +10,35 @@ const port = Number(values.port);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("端口应在 1024 至 65535 之间。");
 const host = "127.0.0.1:" + port;
 const scope = "notebook-local-preview";
-const bindings = {PUBLIC_HOST:host, MIGRATION_SCOPE:scope, SHITI_PROVIDER:"offline"};
+const bindings = {PUBLIC_HOST:host, MIGRATION_SCOPE:scope, HUIHUI_OPEN_PROVIDER:"offline"};
 let outboundService;
 if (values["model-file"]) {
-  const input = parseEnv(await readFile(values["model-file"], "utf8"));
-  const compatible = input.SHITI_PROVIDER === "compatible";
-  if (!compatible && input.SHITI_PROVIDER !== "openai") throw new Error("请在模型文件中明确指定 SHITI_PROVIDER。");
+  const file = await open(values["model-file"], constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  let input;
+  try {
+    const info = await file.stat();
+    if (!info.isFile() || info.size > 16384 || info.uid !== process.getuid() || (info.mode & 0o077)) {
+      throw new Error("请使用自己拥有的私有模型配置文件，权限 0600。");
+    }
+    const text = await file.readFile("utf8");
+    try {
+      input = text.trimStart().startsWith("{") ? JSON.parse(text) : parseEnv(text);
+    } catch {
+      throw new Error("模型文件格式无效。");
+    }
+  } finally {
+    await file.close();
+  }
+  const compatible = input.HUIHUI_OPEN_PROVIDER === "compatible";
+  if (!compatible && input.HUIHUI_OPEN_PROVIDER !== "openai") throw new Error("请在模型文件中明确指定 HUIHUI_OPEN_PROVIDER。");
   const required = compatible ? ["HUIHUI_API_KEY","HUIHUI_BASE_URL","HUIHUI_MODEL"] : ["OPENAI_API_KEY"];
-  if (required.some(key => !input[key]?.trim())) throw new Error("缺少模型配置，请参阅 docs/models.md。");
-  for (const key of ["SHITI_PROVIDER", ...required]) bindings[key] = input[key];
+  if (required.some(key => typeof input[key] !== "string" || !input[key].trim())) throw new Error("缺少模型配置，请参阅 docs/models.md。");
+  bindings.HUIHUI_OPEN_PROVIDER = input.HUIHUI_OPEN_PROVIDER;
+  if (compatible) {
+    bindings.HUIHUI_CHAT_CONFIG = JSON.stringify(Object.fromEntries(["HUIHUI_OPEN_PROVIDER", ...required].map(key => [key, input[key]])));
+  } else {
+    bindings.OPENAI_API_KEY = input.OPENAI_API_KEY;
+  }
   const target = URL.parse(compatible ? input.HUIHUI_BASE_URL : "https://api.openai.com");
   if (!configured(bindings) || !target) {
     throw new Error("模型配置无效，请检查 HTTPS 模型地址、名称和密钥。");

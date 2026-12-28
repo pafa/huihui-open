@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {pendingDelivery, pendingMessage, queuedTurnIds, requestJSON, saveRecordTurns} from "../web/study.js";
+import {pendingDelivery, pendingMessage, queuedTurnIds, requestJSON, requestTime, saveRecordTurns} from "../web/study.js";
 import {confirmTabUser} from "../web/session-data.js";
 
 test("turn progress distinguishes a receipt from model execution", () => {
@@ -11,6 +11,17 @@ test("turn progress distinguishes a receipt from model execution", () => {
     assert.match(pendingMessage({phase:"running"}, {mode}),/正在/);
     assert.match(pendingMessage({phase:"queued",queuePosition:2,retrying:true}, {mode}),/自动重试/);
   }
+});
+
+test("a phone behind the server clock can retry an offline turn without changing replay receipts", t => {
+  t.mock.method(Date, "now", () => 1000);
+  const turn = {id:"solve", recentRequestedAt:6000, error:"离线"};
+  assert.equal(requestTime(turn), 6001);
+  const submitted = {...turn, recentRequestedAt:requestTime(turn), error:""};
+  assert.equal(requestTime(submitted), 6001);
+  assert.equal(requestTime(submitted, true), 6002);
+  assert.equal(requestTime({}), 1000);
+  assert.equal(requestTime({...turn, recentRequestedAt:500}), 1000);
 });
 
 test("merged record saves only enqueue the matching explicit, unanswered submissions", () => {

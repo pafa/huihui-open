@@ -81,8 +81,8 @@ export class OperationMetrics {
   // The callback is local to one invocation. It must not retain the request,
   // image bytes, a student identifier or provider text in diagnostic storage.
   meter(env, task, stage) {
-    return {OPENAI_API_KEY:env.OPENAI_API_KEY, SHITI_PROVIDER:env.SHITI_PROVIDER,
-      HUIHUI_BASE_URL:env.HUIHUI_BASE_URL, HUIHUI_MODEL:env.HUIHUI_MODEL, HUIHUI_API_KEY:env.HUIHUI_API_KEY,
+    return {OPENAI_API_KEY:env.OPENAI_API_KEY, HUIHUI_OPEN_PROVIDER:env.HUIHUI_OPEN_PROVIDER,
+      HUIHUI_CHAT_CONFIG:env.HUIHUI_CHAT_CONFIG,
       measure:call => recordActivitySafely(() => {
       const number = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
       const input = number(call.usage?.input_tokens), output = number(call.usage?.output_tokens);

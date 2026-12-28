@@ -20,7 +20,7 @@ class IntentProviderTest(unittest.TestCase):
         photos = [b"\xff\xd8\xffsynthetic-first\xff\xd9", b"\xff\xd8\xffsynthetic-second\xff\xd9"]
         jpeg_urls = [tutor.JPEG_PREFIX + base64.b64encode(photo).decode("ascii") for photo in photos]
         for inputs in ([], photos[:1], jpeg_urls):
-            with self.subTest(images=len(inputs)), patch.dict(os.environ, {"SHITI_PROVIDER": "openai", "OPENAI_API_KEY": "fixture"}), \
+            with self.subTest(images=len(inputs)), patch.dict(os.environ, {"HUIHUI_OPEN_PROVIDER": "openai", "OPENAI_API_KEY": "fixture"}), \
                     patch("tutor.api_proxy", return_value=("127.0.0.1", 34567)), patch("tutor.verified_photo") as verified, \
                     patch("tutor.HTTPSConnection", autospec=True) as transport:
                 conn = transport.return_value
@@ -76,7 +76,7 @@ class IntentProviderTest(unittest.TestCase):
 
     def test_failures_do_not_trigger_a_second_request_or_default_to_a_question(self):
         for failure in (TimeoutError(), OSError()):
-            with self.subTest(failure=failure), patch.dict(os.environ, {"SHITI_PROVIDER": "openai", "OPENAI_API_KEY": "fixture"}), \
+            with self.subTest(failure=failure), patch.dict(os.environ, {"HUIHUI_OPEN_PROVIDER": "openai", "OPENAI_API_KEY": "fixture"}), \
                     patch("tutor.api_proxy", return_value=None), patch("tutor.HTTPSConnection") as transport:
                 conn = transport.return_value
                 conn.getresponse.side_effect = failure
@@ -92,7 +92,7 @@ class IntentProviderTest(unittest.TestCase):
             provider.assert_not_called()
 
     def test_codex_uses_isolated_short_reasoning_and_rejects_malformed_results(self):
-        with patch.dict(os.environ, SHITI_PROVIDER="codex"), patch("tutor.codex_output") as local, \
+        with patch.dict(os.environ, HUIHUI_OPEN_PROVIDER="codex"), patch("tutor.codex_output") as local, \
                 patch("tutor.openai_request") as remote:
             for kind in intent.OPTIONS:
                 local.return_value = json.dumps({"kind": kind})

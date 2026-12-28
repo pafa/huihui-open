@@ -97,6 +97,13 @@ export function pendingMessage(receipt, event) {
   if (receipt.phase === "running" || receipt.delta) return event.reveal ? "正在打开参考解答…" : liveMessage[event.mode];
   return "已接收，等待进度更新…";
 }
+export function requestTime(action, retryDelivery = false) {
+  const previous = action.recentRequestedAt || 0;
+  if (previous && !action.error && !retryDelivery) return previous;
+  // The first turn is stamped by the server. A slower phone must still advance
+  // the timestamp on a retry, while reconnecting keeps the original receipt.
+  return Math.max(Date.now(), previous + 1);
+}
 export function queuedTurnIds(item,submissions) {
   const ids=[];
   for (const [id,entry] of submissions) {
@@ -398,6 +405,7 @@ export function initStudy({ home, detail, book, trash, onNavigate, onCount, user
         outbox.delete(eventId);
         persistOutbox();
       } else {
+        if (saved && modelOffline()) continue;
         if (!saved) item.events.push(action);
         void execute(recordId,eventId,{resumeSaved:true});
       }
@@ -994,7 +1002,7 @@ export function initStudy({ home, detail, book, trash, onNavigate, onCount, user
   }
 
   function resumePending(item) {
-    if (!item) return;
+    if (!item || modelOffline()) return;
     for (const event of item.events) {
       if (event.reply || deliveryIssues.has(event.id) || (event.error && !oldDeliveryErrors.has(event.error))) continue;
       if (!isQuestion(item) && (event.mode === "practice" || event.mode === "grade")) continue;
@@ -1188,7 +1196,7 @@ export function initStudy({ home, detail, book, trash, onNavigate, onCount, user
         if (activity.error) continue;
         if (!activity.reply) {
           if (running.has(activity.id) || recovering(activity.id)) pendingTurn ??= activity;
-          else if (!deliveryIssues.has(activity.id)) {
+          else if (!modelOffline() && !deliveryIssues.has(activity.id)) {
             const key = item.id + "/" + activity.id + "/" + activity.recentRequestedAt;
             visiblePending.push({recordId:item.id,event:activity,key});
             if (observedJobs.get(key)?.state === "pending") pendingTurn ??= activity;
@@ -1478,6 +1486,9 @@ export function initStudy({ home, detail, book, trash, onNavigate, onCount, user
   }
 
   function pending(event) {
+    if (modelOffline() && !running.has(event.id) && !deliveryIssues.has(event.id)) {
+      return `<div class="study-retry" role="status">当前为离线模式，暂不生成回答。启用模型后，请刷新页面再试。</div>`;
+    }
     if (running.has(event.id)) return `<div class="pending-answer"><p role="status" class="study-loading"${partialAnswers.has(event.id) ? " hidden" : ""}>${activeMessage(event) || (event.reveal ? "正在打开参考解答…" : liveMessage[event.mode])}<span aria-hidden="true" data-elapsed="${escape(event.id)}">${elapsed(event.id)}</span></p>
       <div class="study-prose answer-preview" data-answer-preview="${escape(event.id)}" aria-busy="true"${partialAnswers.has(event.id) ? "" : " hidden"}>${displayText(partialAnswers.get(event.id) || "", true)}</div><small${partialAnswers.has(event.id) ? " hidden" : ""}>可以先看其他题，回答会存回这里。</small></div>`;
     if (records.has(current) && remotePending(records.get(current), event)) {
@@ -2015,7 +2026,7 @@ export function initStudy({ home, detail, book, trash, onNavigate, onCount, user
     if (!action || action.reply || leaving || laneRunning(original, laneOf(action))) return;
     if (original.events.some(turn => laneOf(turn) === laneOf(action) && recovering(turn.id) &&
         (turn.id !== actionId || !resumeSaved))) return;
-    if (!action.recentRequestedAt || action.error || (deliveryIssues.has(actionId) && !resumeSaved)) action.recentRequestedAt = Date.now();
+    action.recentRequestedAt = requestTime(action, deliveryIssues.has(actionId) && !resumeSaved);
     if (!resumeSaved) deliveryIssues.delete(actionId);
     running.set(actionId, Date.now());
     queueMessages.set(actionId,"正在确认提交…");

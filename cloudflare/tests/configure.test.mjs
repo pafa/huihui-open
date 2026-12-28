@@ -23,7 +23,7 @@ test("self-hosting pairs the relay with only the chosen Worker and never overwri
   const site = await load("wrangler.private.jsonc");
   const relay = await load("wrangler.migrate.private.jsonc");
   assert.equal(site.name,"local-class");
-  assert.deepEqual(site.vars,{PUBLIC_HOST:"school.example",MIGRATION_SCOPE:site.name,SHITI_PROVIDER:"offline"});
+  assert.deepEqual(site.vars,{PUBLIC_HOST:"school.example",MIGRATION_SCOPE:site.name,HUIHUI_OPEN_PROVIDER:"offline"});
   assert.deepEqual(site.routes,[{pattern:site.vars.PUBLIC_HOST,custom_domain:true}]);
   assert.equal(relay.durable_objects.bindings[0].script_name,site.name);
   assert.equal(relay.routes,undefined);

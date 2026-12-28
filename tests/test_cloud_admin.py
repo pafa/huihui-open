@@ -184,7 +184,7 @@ class BatchQuestionRepairTest(unittest.TestCase):
         self.plan = self.directory / "plan.json"
         self.draft = self.directory / "draft.json"
         self.data = self.directory / "snapshot"
-        for ctx in (patch.dict(os.environ,SHITI_DATA_DIR=str(self.data)),patch.object(accounts,"ITERATIONS",100)):
+        for ctx in (patch.dict(os.environ,HUIHUI_OPEN_DATA_DIR=str(self.data)),patch.object(accounts,"ITERATIONS",100)):
             ctx.start()
             self.addCleanup(ctx.stop)
         self.username = "synthetic-user"

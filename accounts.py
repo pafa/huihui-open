@@ -326,10 +326,10 @@ def default_data_directory(platform):
 
 
 def data_directory():
-    setting = os.environ.get("SHITI_DATA_DIR")
+    setting = os.environ.get("HUIHUI_OPEN_DATA_DIR")
     directory = Path(setting).expanduser() if setting is not None else default_data_directory(sys.platform)
     if not directory.is_absolute():
-        raise ValueError("SHITI_DATA_DIR 需要指定独立数据目录的绝对路径。")
+        raise ValueError("HUIHUI_OPEN_DATA_DIR 需要指定独立数据目录的绝对路径。")
     if directory.resolve().is_relative_to(Path(__file__).resolve().parent / "web"):
         raise ValueError("请将私有数据目录放在静态页面目录之外。")
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)

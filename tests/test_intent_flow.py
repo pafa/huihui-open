@@ -38,7 +38,7 @@ class IntentFlowTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        env = patch.dict(os.environ, SHITI_DATA_DIR=directory.name)
+        env = patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=directory.name)
         env.start()
         self.addCleanup(env.stop)
         rounds = patch.object(accounts, "ITERATIONS", 1)
@@ -399,7 +399,7 @@ class IntentFlowTest(unittest.TestCase):
         accounts.put_record(self.uid,chat["id"],chat)
         self.decide("question")
         child = next(item for item in self.items().values() if item.get("sourceEventId")==source["id"])
-        path = Path(os.environ["SHITI_DATA_DIR"])/"shiti.sqlite3"
+        path = Path(os.environ["HUIHUI_OPEN_DATA_DIR"])/"shiti.sqlite3"
         source["reply"] = reply("他昨天在这里。")
         question = {"id":new_id(),"known":False,"created":120,"question":"计算 4 加 6。","events":[]}
         with sqlite3.connect(path) as old:

@@ -17,7 +17,7 @@ class AnswerQueueTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        env = patch.dict(os.environ, SHITI_DATA_DIR=folder.name)
+        env = patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=folder.name)
         env.start()
         self.addCleanup(env.stop)
         fast = patch.object(accounts, "ITERATIONS", 2)

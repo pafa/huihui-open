@@ -48,11 +48,11 @@ class LearningMatrixTest(unittest.TestCase):
                 matrix.report(self.cases,invalid,[label])
 
     def test_collection_uses_no_answer_key_or_api_and_rejects_external_data(self):
-        with patch.dict(os.environ,SHITI_PROVIDER="openai"), \
+        with patch.dict(os.environ,HUIHUI_OPEN_PROVIDER="openai"), \
                 patch.object(matrix.quality.tutor,"grade_practice",return_value=({"verdict":"wrong"},None)) as grade:
             c = self.cases["walk.rejected"]
             receipt = matrix.collect(c,"test")
-            self.assertEqual(os.environ["SHITI_PROVIDER"],"openai")
+            self.assertEqual(os.environ["HUIHUI_OPEN_PROVIDER"],"openai")
             grade.assert_called_once_with(c["prompt"]["question"],c["prompt"]["message"])
             self.assertNotIn("key",receipt)
             with self.assertRaises(ValueError):

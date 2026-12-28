@@ -26,7 +26,7 @@ class TutorTest(unittest.TestCase):
                 self.assertNotIn("private",str(caught.exception))
 
     def test_cli_receives_only_selected_settings_and_anonymized_proxy_addresses(self):
-        supplied = {"PATH": "/bin", "LANG": "en_US.UTF-8", "SHITI_DATA_DIR": "/notebook",
+        supplied = {"PATH": "/bin", "LANG": "en_US.UTF-8", "HUIHUI_OPEN_DATA_DIR": "/notebook",
                     "UNRELATED_SECRET": "irrelevant-to-tutoring"}
         proxies = {"http": "http://localhost:1080", "https": "https://name:password@localhost:444"}
         with patch.object(tutor.os, "environ", supplied), patch.object(tutor, "getproxies", return_value=proxies):
@@ -66,7 +66,7 @@ class ResponsesProviderTest(unittest.TestCase):
     """Wire contract tests use an in-memory transport and no real credentials."""
 
     def setUp(self):
-        self.env = {"SHITI_PROVIDER": "openai", "OPENAI_API_KEY": "isolated-test-credential",
+        self.env = {"HUIHUI_OPEN_PROVIDER": "openai", "OPENAI_API_KEY": "isolated-test-credential",
                     "OPENAI_BASE_URL": "https://example.invalid/v1"}
         env = patch.dict(os.environ, self.env, clear=True)
         env.start()
@@ -308,9 +308,9 @@ class ResponsesProviderTest(unittest.TestCase):
         self.assertEqual(caught.exception.status, 504)
 
     def test_invalid_online_configuration_fails_before_network_or_cli(self):
-        for part in ({"SHITI_PROVIDER": ""}, {"SHITI_PROVIDER": "unknown"}, {"OPENAI_API_KEY": ""},
-                     {"OPENAI_API_KEY": "secret\r\n"}, {"SHITI_OPENAI_MODEL": "wrong host/model"},
-                     {"SHITI_OPENAI_REASONING": "unknown"}):
+        for part in ({"HUIHUI_OPEN_PROVIDER": ""}, {"HUIHUI_OPEN_PROVIDER": "unknown"}, {"OPENAI_API_KEY": ""},
+                     {"OPENAI_API_KEY": "secret\r\n"}, {"HUIHUI_OPENAI_MODEL": "wrong host/model"},
+                     {"HUIHUI_OPENAI_REASONING": "unknown"}):
             with self.subTest(field=list(part)), patch.dict(os.environ, part):
                 with self.assertRaises(tutor.TutorError) as caught:
                     tutor.model_output("test", {}, [])
@@ -319,7 +319,7 @@ class ResponsesProviderTest(unittest.TestCase):
         self.cli.assert_not_called()
 
     def test_local_mode_does_not_switch_when_key_present(self):
-        with patch.dict(os.environ, {"SHITI_PROVIDER": "codex"}), patch.object(tutor, "codex_output", return_value="local") as cli:
+        with patch.dict(os.environ, {"HUIHUI_OPEN_PROVIDER": "codex"}), patch.object(tutor, "codex_output", return_value="local") as cli:
             self.assertEqual(tutor.model_output("local test", {}, []), "local")
             self.assertEqual(cli.call_args.kwargs["reasoning"], "xhigh")
             tutor.model_output("local test", {}, [], reasoning="high")

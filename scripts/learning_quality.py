@@ -140,14 +140,14 @@ def main():
     selected = list(dict.fromkeys(args.selected or CASES))
     identity = fingerprint()
     if args.action == "run":
-        os.environ["SHITI_PROVIDER"] = "codex"
+        os.environ["HUIHUI_OPEN_PROVIDER"] = "codex"
         args.directory.mkdir(mode=0o700, exist_ok=True, parents=True)
         codex = tutor.codex_output
         def counted(*args, **kwargs):
             CALL_COUNT.set(CALL_COUNT.get() + 1)
             return codex(*args, **kwargs)
         with tempfile.TemporaryDirectory(prefix="huihui-quality-") as data, patch.object(tutor, "codex_output", counted), ThreadPoolExecutor(max_workers=2) as pool:
-            os.environ["SHITI_DATA_DIR"] = data
+            os.environ["HUIHUI_OPEN_DATA_DIR"] = data
             list(pool.map(lambda case: run_case(case, args.directory, identity), selected))
     review = json.loads(args.review.read_text()) if args.review else None
     successful = 0

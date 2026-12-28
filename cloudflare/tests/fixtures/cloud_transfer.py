@@ -59,7 +59,7 @@ def forward(root,endpoint):
     source=root/"mac"
     check(m.initialize(source)["accounts"]==0)
     blocked(lambda:m.initialize(source))
-    os.environ["SHITI_DATA_DIR"]=str(source)
+    os.environ["HUIHUI_OPEN_DATA_DIR"]=str(source)
     pwd=secrets.token_urlsafe(24)
     secret_b=secrets.token_urlsafe(24)
     accounts._owner_change("add","fixture-a",pwd)
@@ -173,7 +173,7 @@ def reverse(root,endpoint):
     dest=root/"mac-recovery"
     check(m.download(c,dest)["verified"])
     blocked(lambda:m.download(c,dest))
-    os.environ["SHITI_DATA_DIR"]=str(dest)
+    os.environ["HUIHUI_OPEN_DATA_DIR"]=str(dest)
     a,b=tuple(state["owner"]),tuple(state["peer"])
     packet=batch_work.get(a[0],state["packetId"])
     check(packet["status"]=="queued" and [p["pictureId"] for p in packet["pages"]]==[state["picture"],state["second"]])
@@ -265,7 +265,7 @@ def local_backup(root,endpoint):
     check(run(base+["restore","--archive",str(vault)]+args)==receipt)
     run(base+["restore","--archive",str(vault)]+args,False)
     state=json.loads((root/"private-fixture.json").read_bytes())
-    os.environ["SHITI_DATA_DIR"]=str(target)
+    os.environ["HUIHUI_OPEN_DATA_DIR"]=str(target)
     a,b=tuple(state["owner"]),tuple(state["peer"])
     check(accounts.get_session(state["token"])==a and accounts.get_session(state["peerToken"])==b)
     check(batch_work.get(a[0],state["packetId"])["title"]=="跨页合成周测")

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { policy } from "../src/learning-policy.js";
 import { responseBody, decisionBody } from "./learning-fixtures.mjs";
 
-const env = { SHITI_PROVIDER:"openai", OPENAI_API_KEY:"synthetic" };
+const env = { HUIHUI_OPEN_PROVIDER:"openai", OPENAI_API_KEY:"synthetic" };
 test("upstream refusals use fixed codes and distinct student messages, never provider prose", async t => {
   const privateText = "fixture-private-error-detail";
   const cases = [

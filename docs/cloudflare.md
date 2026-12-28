@@ -1,16 +1,21 @@
 # 在 Cloudflare 上运行会会
 
-想看看云端版如何登录、保存和读取题本，可以先做下方的本机演练。它有独立的临时数据库，默认不需要 Cloudflare 账号或模型密钥。准备给自己的用户提供服务时，再从[创建自托管配置](#创建自托管配置)开始。
+想看看云端版如何登录、保存和读取题本，可以先做下方的本机演练。它有独立的临时数据库，默认不需要 Cloudflare 账号或模型密钥。准备给自己的用户提供服务时，完成[共同准备](#共同准备)后可直接跳至[创建自托管配置](#创建自托管配置)。
 
 公开 Worker 负责页面、登录和学习接口。同一实例的账号、题图、作业和会话保存在一个使用 SQLite 的 Durable Object 中。浏览器没有开放注册入口。首次部署后要通过独立的维护中继导入第一个账号。部署代码、导入题本和开放访问分别执行。
 
-## 本机演练
+## 共同准备
 
-从项目根目录进入 `cloudflare/`，后续命令以这个目录为准，另有说明的除外。使用 Node.js 24、Python 3 和 npm，按锁文件安装。首次安装依赖需要访问 npm。
+从项目根目录进入 `cloudflare/`，后续命令以这个目录为准，另有说明的除外。使用 Node.js 24、Python 3.9 或更新版本和 npm，按锁文件安装。首次安装依赖需要访问 npm。
 
 ```bash
 cd cloudflare
 npm ci --ignore-scripts --no-audit --no-fund
+```
+
+## 本机演练
+
+```bash
 npm run dev
 ```
 
@@ -18,8 +23,17 @@ npm run dev
 
 - 默认只做离线体验。启动程序不会把已有的环境密钥、Wrangler 登录信息、`.dev.vars` 或本机题本传给模拟 Worker。
 - 模拟器使用临时存储，按 Ctrl+C 退出后再启动会得到新题本。浏览器可能保留本地草稿，建议使用独立浏览器配置和合成样本。
-- 想试真实模型时，按[模型配置](models.md)在仓库外准备只有自己可读的 `KEY=value` 文件。明确写入 `SHITI_PROVIDER=compatible`、`HUIHUI_BASE_URL`、`HUIHUI_MODEL` 和 `HUIHUI_API_KEY`，或使用 `SHITI_PROVIDER=openai` 和 `OPENAI_API_KEY`。执行 `npm run dev -- --model-file "$HOME/.config/huihui/model.env"`。仅加载所选模式需要的字段。模型调用可能产生费用，问题、图片或语音等内容可能发给所选服务。此模式只允许所选 HTTPS 模型站点。
+- 启用模型前请先阅读[模型配置](models.md)。演示程序只允许向所选的 HTTPS 模型站点发出模型请求。提交的文字、图片或录音可能发送给该服务并产生费用。
 - 模拟器不提供真实的 Cloudflare Access、Slack、远程维护或生产级调度。需要核对真实域名、账号隔离、图片解题和备份时，请先部署到自己的独立测试实例。
+
+如需演练兼容接口，先结束离线演示，在 `cloudflare/` 下执行以下命令。第一条在仓库外生成一份仅自己可读写的明文 JSON，保存服务地址、模型名、密钥和提供方。它不会修改本机 Python 版的设置。第二条只启动本地模拟器。
+
+```bash
+python3 -B ../scripts/configure.py --worker-profile
+npm run dev -- --model-file "$HOME/.config/huihui-open/worker.private.json"
+```
+
+原生模式也可用 `--model-file` 指向仓库外自己的 `0600` 文件，按 `KEY=value` 每行一项填写 `HUIHUI_OPEN_PROVIDER=openai` 与 `OPENAI_API_KEY`。切勿把真实文件附在问题报告中。
 
 本地检查使用临时账号、模拟响应和回环端口，先构建再运行测试。
 
@@ -56,6 +70,7 @@ python3 -B scripts/configure.py --worker "$WORKER_NAME" --host "$SITE_HOST"
 
 ```bash
 npm run build
+python3 -B build.py --check
 WRANGLER=./node_modules/.bin/wrangler
 "$WRANGLER" deploy --dry-run --config wrangler.private.jsonc
 "$WRANGLER" deploy --dry-run --config wrangler.migrate.private.jsonc
@@ -69,7 +84,7 @@ RUNTIME="$(node --input-type=module -e 'import {release} from "./build/release.j
 printf '%s %s\n' "$RELEASE" "$RUNTIME"
 ```
 
-运行指纹用于核对代码和静态资源。目标账户、域名、实际配置及密钥须另外核对。更新静态资源时维护 [公开文件清单](../public_assets.py)。构建脚本会重建 `build/assets/`，请勿向其中手工添加文件。
+模板通过 `build.command` 在部署前运行 `python3 -B build.py --check`。旧配置需手动补上该命令。若源码、首页规则或资源与构建产物不一致，先核对改动，再重新构建并检查。运行指纹用于核对代码和静态资源。目标账户、域名、实际配置及密钥须另外核对。更新静态资源时维护 [公开文件清单](../public_assets.py)。构建脚本会重建 `build/assets/`，请勿向其中手工添加文件。
 
 ## 部署到自己的账户
 
@@ -83,21 +98,23 @@ curl -i "https://${SITE_HOST:?}/api/health"
 
 全新数据库应返回 HTTP 503，响应包含 `state: maintenance`、版本和运行指纹。若已返回 200，先核对是否指到了已有环境。若为 403，检查域名、HTTPS、访问策略和 `PUBLIC_HOST`。不要关闭 Host 或 Origin 检查来绕过错误。
 
-模板显式设置 `SHITI_PROVIDER=offline`，即使同名实例中有旧的模型密钥也不启用模型。离线时可登录、保存题目和浏览已启用的题本。要启用模型，请按[模型配置](models.md)修改私有配置中的 `vars`，与 `PUBLIC_HOST`、`MIGRATION_SCOPE` 并列，修改后重新部署。
+模板把 `vars.HUIHUI_OPEN_PROVIDER` 设为 `offline`，即使存在旧密钥也不会启用模型。请先完成下文开户和离线检查，再按需接入模型。
 
-| 选择 | 私有配置 `vars` | Worker Secret |
+| 选择 | `vars.HUIHUI_OPEN_PROVIDER` | Worker Secret |
 | --- | --- | --- |
-| 离线 | `SHITI_PROVIDER` 设为 `offline` | 无 |
-| 兼容接口 | `SHITI_PROVIDER` 改为 `compatible`，另填 `HUIHUI_BASE_URL` 和 `HUIHUI_MODEL` | `HUIHUI_API_KEY` |
-| 原生接口 | `SHITI_PROVIDER` 改为 `openai` | `OPENAI_API_KEY` |
+| 离线 | `offline` | 无需配置 |
+| 兼容接口 | `compatible` | `HUIHUI_CHAT_CONFIG`，完整的 Worker 专用 JSON |
+| 原生接口 | `openai` | `OPENAI_API_KEY`，仅适用于原生服务 |
 
-敏感值通过 Worker Secret 提供，例如兼容接口使用以下交互命令。
+**切换兼容接口**时先将提供方设为 `offline` 并重新部署，检查待处理历史任务的授权范围。按[本机演练](#本机演练)生成独立配置，核对终端所示的目标站点和模型名。每次更换服务都要同时换掉模型名、地址与密钥。不要把三者拆成多个绑定，也不要把密钥放进 `vars`。
+
+下方命令会更新远端。[Cloudflare 的 Secret 文档](https://developers.cloudflare.com/workers/configuration/secrets/)说明 `secret put` 会立即部署新版本。确认账户、Worker 和配置文件均正确后才执行。
 
 ```bash
-"$WRANGLER" secret put HUIHUI_API_KEY --config wrangler.private.jsonc
+"$WRANGLER" secret put HUIHUI_CHAT_CONFIG --config wrangler.private.jsonc < "$HOME/.config/huihui-open/worker.private.json"
 ```
 
-原生模式对应 `OPENAI_API_KEY`。修改 Secret 会更新远端 Worker。切换服务商后检查旧密钥是否仍有用途，及时撤销不用的授权。
+设置完毕，在 `wrangler.private.jsonc` 中把 `vars.HUIHUI_OPEN_PROVIDER` 改为 `compatible`，重复上面的公开 Worker 部署和健康检查。用合成账号完成[五步验收](models.md#五步验收)。未提供完整兼容配置时不会改用原生密钥。原生模式使用对应的 `OPENAI_API_KEY` Secret，并把提供方设为 `openai`。停用后在服务商处撤销不用的密钥，妥善保管或清理配置副本。
 
 ## 首次开户与维护
 

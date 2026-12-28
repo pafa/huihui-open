@@ -75,7 +75,7 @@ def collect(case, version):
         raise ValueError("私有样本只能导入离线回执")
     tutor = quality.tutor
     with tempfile.TemporaryDirectory(prefix="huihui-matrix-") as data, \
-            patch.dict(os.environ, SHITI_PROVIDER="codex", SHITI_DATA_DIR=data), \
+            patch.dict(os.environ, HUIHUI_OPEN_PROVIDER="codex", HUIHUI_OPEN_DATA_DIR=data), \
             patch.object(tutor,"codex_output",wraps=tutor.codex_output) as calls:
         began = time.monotonic()
         receipt = dict(case=case["case"], inputHash=case["inputHash"], version=version, model=tutor.DEFAULT_MODEL,

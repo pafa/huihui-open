@@ -27,7 +27,7 @@ test("workerd automatically runs the persisted alarm, streams across HTTP reques
   const runtime = new Miniflare(convertV4MiniflareOptions({cf:false,
     name: "learning-fixture", host: "127.0.0.1", port: 0, compatibilityDate: "2026-08-26", compatibilityFlags: ["nodejs_compat"],
     modules: [{ type: "ESModule", path: "index.js", contents: build.outputFiles[0].text }, { type: "CompiledWasm", path: "jpeg.wasm", contents: wasm }],
-    resourcePersistencePath: dir, bindings: { SHITI_PROVIDER:"openai", OPENAI_API_KEY:"synthetic" }, durableObjects: { LAB: { className: "TestLearning", useSQLite: true } },
+    resourcePersistencePath: dir, bindings: { HUIHUI_OPEN_PROVIDER:"openai", OPENAI_API_KEY:"synthetic" }, durableObjects: { LAB: { className: "TestLearning", useSQLite: true } },
     outboundService: async req => {
       if (req.url === "https://api.openai.com/v1/decisions") { calls.push("decision"); return Response.json(decisionBody("question")); }
       assert.equal(req.url, "https://api.openai.com/v1/responses");

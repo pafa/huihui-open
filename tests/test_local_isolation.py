@@ -7,6 +7,8 @@ import unittest
 from unittest.mock import patch
 
 import accounts
+import model_settings
+import tutor
 from runtime_identity import LAN_PORT, LOCAL_PORT, PUBLIC_PORT
 from scripts import launch
 
@@ -30,10 +32,21 @@ class LocalIsolationTests(unittest.TestCase):
                 with accounts.database(startup=True) as db:
                     self.assertEqual(db.execute("SELECT count(*) FROM accounts").fetchone()[0], 0)
 
+    def test_legacy_environment_cannot_open_another_notebook_or_enable_model_calls(self):
+        other = self.home / "unrelated"
+        os.environ.update({"SHITI_DATA_DIR": str(other), "SHITI_PROVIDER": "openai",
+                           "OPENAI_API_KEY": "synthetic"})
+        model_settings.load_settings()
+        self.assertEqual(tutor.validate_provider(), "offline")
+        self.assertEqual(accounts.data_directory(), accounts.default_data_directory(sys.platform))
+        with accounts.database(startup=True) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM accounts").fetchone()[0], 0)
+        self.assertFalse(other.exists())
+
     def test_no_accidental_current_directory_or_public_data_store(self):
         web = Path(accounts.__file__).resolve().parent / "web"
         for path in ("", "relative", str(web), str(web / "data")):
-            with self.subTest(path=path), patch.dict(os.environ, SHITI_DATA_DIR=path), self.assertRaises(ValueError):
+            with self.subTest(path=path), patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=path), self.assertRaises(ValueError):
                 accounts.data_directory()
 
     def test_occupied_port_cannot_open_or_contact_another_site(self):

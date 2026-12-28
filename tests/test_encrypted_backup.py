@@ -18,7 +18,7 @@ import encrypted_backup as backup
 
 class ArchiveCompatibilityTest(unittest.TestCase):
     def test_restore_before_and_after_batch_upgrade(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, SHITI_DATA_DIR=tmp):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=tmp):
             directory = Path(tmp)
             with accounts.database() as db:
                 db.execute("DROP TABLE study_batch_pictures")
@@ -70,7 +70,7 @@ class ArchiveCompatibilityTest(unittest.TestCase):
         sql = "CREATE TABLE session_devices (digest BLOB PRIMARY KEY REFERENCES sessions(digest) ON DELETE CASCADE, label TEXT NOT NULL)"
         device = next((t for t in migration.TABLES if t["name"]=="session_devices"), {"name":"session_devices", "sql":sql})
         tables = [t for t in migration.TABLES if t["name"] != "session_devices"]
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, SHITI_DATA_DIR=tmp):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=tmp):
             directory = Path(tmp)
             with accounts.database() as db:
                 db.execute("DROP TABLE IF EXISTS session_devices")
@@ -91,7 +91,7 @@ class ArchiveCompatibilityTest(unittest.TestCase):
 class PrivateStorageTest(unittest.TestCase):
     def test_plain_snapshot_removes_sessions_without_changing_the_live_notebook(self):
         import backup as local
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, SHITI_DATA_DIR=tmp):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=tmp):
             directory = Path(tmp)
             self.assertEqual(local.data_directory(), directory)
             with patch.object(accounts, "ITERATIONS", 1):

@@ -23,7 +23,7 @@ class StepReasoningTest(unittest.TestCase):
     def setUp(self):
         store = tempfile.TemporaryDirectory()
         self.addCleanup(store.cleanup)
-        environment = patch.dict(os.environ, SHITI_DATA_DIR=store.name)
+        environment = patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=store.name)
         environment.start()
         self.addCleanup(environment.stop)
         with patch.object(accounts, "ITERATIONS", 2):
@@ -145,7 +145,7 @@ class StepReasoningTest(unittest.TestCase):
 
 class FollowupPictureTest(unittest.TestCase):
     def test_order_scope_storage_and_stale_writes(self):
-        with tempfile.TemporaryDirectory() as path, patch.dict(os.environ, SHITI_DATA_DIR=path), patch.object(accounts, "ITERATIONS", 2):
+        with tempfile.TemporaryDirectory() as path, patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=path), patch.object(accounts, "ITERATIONS", 2):
             accounts._owner_change("add", "learner", "synthetic notebook phrase")
             uid = accounts.authenticate("learner", "synthetic notebook phrase")[0]
             ids = [new_id() for _ in range(4)]

@@ -13,7 +13,7 @@
 
 ## 本机快照
 
-确认当前终端的 `SHITI_DATA_DIR` 与应用相同。未设置时沿用[应用的默认数据目录](../accounts.py)。以下命令新建一个私有保存目录，使用 SQLite 备份接口得到一致性快照，再检查数据库完整性和外键。
+确认当前终端的 `HUIHUI_OPEN_DATA_DIR` 与应用相同。未设置时沿用[应用的默认数据目录](../accounts.py)。以下命令新建一个私有保存目录，使用 SQLite 备份接口得到一致性快照，再检查数据库完整性和外键。
 
 ```bash
 umask 077
@@ -24,11 +24,11 @@ python3 -B scripts/backup.py check "$VAULT/notebook.sqlite3"
 
 请记下保存目录。单库快照是**明文**文件，创建时只删除副本里的登录会话，原题本上的浏览器仍然保持登录。文件不含浏览器中的草稿、外部密钥或云端登录限流库。
 
-将快照还原到尚不存在的目录，再用独立的数据目录和端口验证。若要启动恢复的副本，请显式设置 <code>SHITI_PROVIDER=offline</code>，避免已有配置把历史题图或待处理任务发往模型服务。
+将快照还原到尚不存在的目录，再用独立的数据目录和端口验证。若要启动恢复的副本，请显式设置 <code>HUIHUI_OPEN_PROVIDER=offline</code>，避免已有配置把历史题图或待处理任务发往模型服务。
 
 ```bash
 python3 -B scripts/backup.py restore "$VAULT/notebook.sqlite3" "$VAULT/recovered"
-SHITI_DATA_DIR="$VAULT/recovered" python3 -B accounts.py list
+HUIHUI_OPEN_DATA_DIR="$VAULT/recovered" python3 -B accounts.py list
 ```
 
 选择一个未占用的本机端口，用全新的浏览器配置登录恢复副本。核对账号、一个有图片的题目、练习和回收站。恢复出的副本可能包含待处理任务，演练时不要提供真实模型密钥。单库恢复后需要重新登录。重复指定同一个输出文件或恢复目录会失败。
@@ -54,7 +54,7 @@ SHITI_DATA_DIR="$VAULT/recovered" python3 -B accounts.py list
 umask 077
 SOURCE="${PRIVATE_DIR:?}/initial"
 python3 -B scripts/cloud_migrate.py init --target "$SOURCE"
-SHITI_DATA_DIR="$SOURCE" python3 -B accounts.py add
+HUIHUI_OPEN_DATA_DIR="$SOURCE" python3 -B accounts.py add
 python3 -B scripts/cloud_migrate.py preflight --source "$SOURCE"
 ```
 

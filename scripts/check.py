@@ -1,5 +1,6 @@
 """Validate the working copy, or guard the actual commits in a Git pre-push."""
 import argparse
+import json
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -23,6 +24,13 @@ CREDENTIAL = re.compile(rb"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----|"
                         rb'"TunnelSecret"\s*:\s*"[A-Za-z0-9+/]{40,}={0,2}"')
 
 
+MODEL_FIELDS = ("HUIHUI_API_KEY", "OPENAI_API_KEY", "HUIHUI_CHAT_CONFIG")
+MODEL_ASSIGNMENT = re.compile(
+    rb"(?m)^[ \t]*(?:export[ \t]+)?(?:" + b"|".join(k.encode() for k in MODEL_FIELDS)
+    + rb""")[ \t]*=[ \t]*['"]?[^\s'"]"""
+)
+
+
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
@@ -42,8 +50,23 @@ def check_name(name):
         raise ValueError(f"私有文件或本机制品进入了源码范围：{name}")
 
 
+def model_profile(data):
+    if not any(field.encode() in data for field in MODEL_FIELDS):
+        return False
+    if MODEL_ASSIGNMENT.search(data):
+        return True
+    if data.lstrip().startswith(b"{"):
+        try:
+            profile = json.loads(data)
+        except (ValueError, RecursionError):
+            return False
+        return any(profile.get(key) for key in MODEL_FIELDS)
+    return False
+
+
 def check_bytes(name, data):
-    if data.startswith(b"SQLite format 3\x00") or (b"\0" not in data[:8192] and CREDENTIAL.search(data)):
+    if (data.startswith(b"SQLite format 3\x00")
+            or (b"\0" not in data[:8192] and (CREDENTIAL.search(data) or model_profile(data)))):
         raise ValueError(f"请检查疑似凭据或数据库文件：{name}")
 
 

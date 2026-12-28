@@ -18,17 +18,17 @@ DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 
 
 def check_configuration():
-    host = os.environ.get("SHITI_PUBLIC_HOST", "").lower()
+    host = os.environ.get("HUIHUI_OPEN_PUBLIC_HOST", "").lower()
     labels = host.split(".")
     if (len(host) > 253 or len(labels) < 2 or labels[-1].isdigit()
             or not all(DNS_LABEL.fullmatch(label) for label in labels)):
-        raise ValueError("请用 SHITI_PUBLIC_HOST 指定本站 HTTPS 域名，不带协议、端口或路径。")
-    setting = os.environ.get("SHITI_DATA_DIR", "")
+        raise ValueError("请用 HUIHUI_OPEN_PUBLIC_HOST 指定本站 HTTPS 域名，不带协议、端口或路径。")
+    setting = os.environ.get("HUIHUI_OPEN_DATA_DIR", "")
     path = Path(setting)
     defaults = (default_data_directory("darwin"), default_data_directory("linux"))
     resolved = path.resolve() if path.is_absolute() else None
     if resolved is None:
-        raise ValueError("公网服务需要单独指定绝对路径 SHITI_DATA_DIR。")
+        raise ValueError("公网服务需要单独指定绝对路径 HUIHUI_OPEN_DATA_DIR。")
     ancestors = (resolved, *resolved.parents)
     for directory in defaults:
         if directory.resolve() in ancestors or (directory.is_dir() and

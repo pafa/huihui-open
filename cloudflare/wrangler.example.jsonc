@@ -1,6 +1,7 @@
 {
   "name": "notebook-example",
   "main": "src/worker.js",
+  "build": {"command": "python3 -B build.py --check"},
   "compatibility_date": "2026-08-26",
   "compatibility_flags": [
     "nodejs_compat"
@@ -32,7 +33,7 @@
   },
   "vars": {
     "PUBLIC_HOST": "notebook.example.invalid",
-    "SHITI_PROVIDER": "offline",
+    "HUIHUI_OPEN_PROVIDER": "offline",
     "MIGRATION_SCOPE": "notebook-example"
   },
   "observability": {

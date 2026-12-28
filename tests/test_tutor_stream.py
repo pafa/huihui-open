@@ -55,7 +55,7 @@ class StreamTest(unittest.TestCase):
                       added("final", "final_answer"), *[delta("final", ch) for ch in text],
                       {"type": "response.completed", "response": complete(text)}]
             with self.subTest(structured=structured), ExitStack() as stack:
-                stack.enter_context(patch.dict(os.environ, SHITI_PROVIDER="openai", OPENAI_API_KEY="test-placeholder"))
+                stack.enter_context(patch.dict(os.environ, HUIHUI_OPEN_PROVIDER="openai", OPENAI_API_KEY="test-placeholder"))
                 stack.enter_context(patch("tutor.api_proxy", return_value=None))
                 transport = stack.enter_context(patch("tutor.HTTPSConnection"))
                 stack.enter_context(patch("tutor.verified_photo"))

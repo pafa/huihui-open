@@ -15,7 +15,7 @@ git config --local core.hooksPath .githooks
 单独试用时，以下命令使用临时题本和独立端口。选择一个尚未占用的端口，在全新浏览器配置下打开。首次启动输入虚构账号。关闭程序后，临时目录仍在，请自行保管或清理。
 
 ```bash
-SHITI_PROVIDER=offline SHITI_DATA_DIR="$(mktemp -d)" python3 -B scripts/launch.py local --port 8756
+HUIHUI_OPEN_PROVIDER=offline HUIHUI_OPEN_DATA_DIR="$(mktemp -d)" python3 -B scripts/launch.py local --port 8756
 ```
 
 ## 修改与验证

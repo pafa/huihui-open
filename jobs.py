@@ -200,13 +200,17 @@ def _is_step_explanation(uid, item, event, data):
     return data.get("history") == _history(previous.values()) and accounts.notebook_kind(uid, item["id"]) == "question"
 
 
-def saved_status(uid, record_id, event_id, cursor=None, *, progress=False):
+def saved_status(uid, record_id, event_id, cursor=None, *, progress=False, offline=False):
     key = uid, record_id, event_id
     with _lock:
         job = _active.get(key)
     _, event = _saved_event(*key)
     if event.get("reply"):
         return {"state": "done", "reply": event["reply"]}
+    if offline:
+        if event.get("error"):
+            return {"state": "failed", "error": event["error"]}
+        return {"state": "interrupted"}
     directory = _directory()
     queued_status = None
     with _queue(directory, initialize=True) as db:
@@ -501,7 +505,7 @@ def start_answers(directory=None):
         threading.Thread(target=run,name="notebook-queue",daemon=True).start()
 
 
-def solve_saved(uid, record_id, event_id, data, *, background=False, progress=False):
+def solve_saved(uid, record_id, event_id, data, *, background=False, progress=False, offline=False):
     if not all(isinstance(key, str) and len(key) == 36 for key in (record_id, event_id)):
         raise TutorError(400, "请先保存这道题。")
     key = uid, record_id, event_id
@@ -516,6 +520,19 @@ def solve_saved(uid, record_id, event_id, data, *, background=False, progress=Fa
     if background and event.get("error"):
         return None
     directory = _directory()
+    if offline:
+        # Never start the shared pump just to record an offline question. A
+        # duplicate submission may already be waiting for an online listener.
+        message = "当前为离线模式，请管理员配置模型服务后再试。"
+        queued = False
+        if (directory / "answers.sqlite3").exists():
+            with _queue(directory) as db:
+                queued = db.execute("SELECT 1 FROM pending WHERE uid=? AND rid=? AND eid=?", key).fetchone()
+        if not queued and not event.get("error"):
+            accounts.save_turn_reply(*key, None, error=message)
+        if not background:
+            raise TutorError(503, message)
+        return None
     with _queue(directory,initialize=True) as db:
         db.execute("BEGIN IMMEDIATE")
         if not db.execute("SELECT 1 FROM pending WHERE uid=? AND rid=? AND eid=?",key).fetchone():

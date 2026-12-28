@@ -137,17 +137,17 @@ class PublicOriginTest(ServerRequests):
             local.mkdir(parents=True)
             alias = Path(root) / "alias"
             alias.symlink_to(local, target_is_directory=True)
-            clean = {"SHITI_PUBLIC_HOST": self.server.public_host.upper()}
+            clean = {"HUIHUI_OPEN_PUBLIC_HOST": self.server.public_host.upper()}
             with patch.dict(os.environ, clean, clear=True):
                 for value in ("", "relative", str(local), str(alias), str(alias / "nested")):
-                    with self.subTest(value=value), patch.dict(os.environ, SHITI_DATA_DIR=value), self.assertRaises(ValueError):
+                    with self.subTest(value=value), patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=value), self.assertRaises(ValueError):
                         public_origin.check_configuration()
-                with patch.dict(os.environ, SHITI_DATA_DIR=root):
+                with patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=root):
                     self.assertEqual(public_origin.check_configuration(), self.server.public_host)
                     for host in ("", "localhost", "127.0.0.1", "*." + self.server.public_host,
                                  "https://test.invalid", "test.invalid:443", "test.invalid/path",
                                  "test.invalid@other.invalid", "a..invalid", "-a.invalid", "a-.invalid"):
-                        with self.subTest(host=host), patch.dict(os.environ, SHITI_PUBLIC_HOST=host), self.assertRaises(ValueError):
+                        with self.subTest(host=host), patch.dict(os.environ, HUIHUI_OPEN_PUBLIC_HOST=host), self.assertRaises(ValueError):
                             public_origin.check_configuration()
 
     def test_attempt_limits_survive_restart_and_separate_students_and_sources(self):

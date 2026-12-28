@@ -34,7 +34,7 @@ class TrashTest(unittest.TestCase):
         store = tempfile.TemporaryDirectory()
         self.addCleanup(store.cleanup)
         self.path = Path(store.name)/"shiti.sqlite3"
-        for change in (patch.dict(os.environ, SHITI_DATA_DIR=store.name), patch.object(accounts, "ITERATIONS", 1)):
+        for change in (patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=store.name), patch.object(accounts, "ITERATIONS", 1)):
             change.start()
             self.addCleanup(change.stop)
         accounts._owner_change("add", "first", "synthetic archive passphrase")
@@ -83,7 +83,7 @@ class TrashTest(unittest.TestCase):
         restored = self.path.parent / "restored"
         backup.copy_snapshot(self.path, snapshot)
         backup.restore(snapshot, restored)
-        with patch.dict(os.environ, SHITI_DATA_DIR=str(restored)):
+        with patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=str(restored)):
             self.assertTrue(accounts.restore_record(self.owner, rid))
             self.assertEqual(accounts.practice_reference(self.owner, rid, eid, packet["question"]), expected)
 
@@ -244,7 +244,7 @@ class TrashTest(unittest.TestCase):
         backup.copy_snapshot(self.path,snapshot)
         recovered = self.path.parent/"recovered"
         backup.restore(snapshot,recovered)
-        with patch.dict(os.environ, SHITI_DATA_DIR=str(recovered)):
+        with patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=str(recovered)):
             self.assertTrue(accounts.restore_record(self.owner,rid))
             self.assertEqual(accounts.get_picture(self.owner,pid),raw)
         self.assertEqual([row["id"] for row in accounts.list_trash(self.owner)],[rid])

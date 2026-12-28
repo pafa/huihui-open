@@ -21,7 +21,7 @@ class BatchesTest(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        for ctx in (patch.dict(os.environ, SHITI_DATA_DIR=temporary.name), patch.object(accounts,"ITERATIONS",100)):
+        for ctx in (patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=temporary.name), patch.object(accounts,"ITERATIONS",100)):
             ctx.start()
             self.addCleanup(ctx.stop)
         for name in ("one","two"):

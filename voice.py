@@ -44,7 +44,7 @@ def dictate(body, key):
 
 
 def enabled():
-    return os.environ.get("SHITI_PROVIDER") == "openai" and bool(os.environ.get("OPENAI_API_KEY"))
+    return os.environ.get("HUIHUI_OPEN_PROVIDER") == "openai" and bool(os.environ.get("OPENAI_API_KEY"))
 
 
 def run(uid, action, body):

@@ -23,7 +23,7 @@ class ClassificationTest(unittest.TestCase):
     def setUp(self):
         store = tempfile.TemporaryDirectory()
         self.addCleanup(store.cleanup)
-        env = patch.dict(os.environ, SHITI_DATA_DIR=store.name)
+        env = patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=store.name)
         env.start()
         self.addCleanup(env.stop)
         with patch.object(accounts, "ITERATIONS", 100):
@@ -230,8 +230,8 @@ class ClassificationTest(unittest.TestCase):
                 self.assertFalse(classification.clear_paper_heading({"题目":typed,"识别题面":ocr}, True))
 
     def test_online_worker_saves_only_validated_structured_labels(self):
-        config = {"SHITI_PROVIDER": "openai", "OPENAI_API_KEY": "isolated-test-credential", "HTTPS_PROXY": "",
-                  "SHITI_OPENAI_MODEL": "gpt-6.2-astra", "SHITI_OPENAI_REASONING": "xhigh"}
+        config = {"HUIHUI_OPEN_PROVIDER": "openai", "OPENAI_API_KEY": "isolated-test-credential", "HTTPS_PROXY": "",
+                  "HUIHUI_OPENAI_MODEL": "gpt-6.2-astra", "HUIHUI_OPENAI_REASONING": "xhigh"}
         with patch.dict(os.environ, config), patch.object(tutor, "getproxies", return_value={}), \
                 patch.object(tutor, "HTTPSConnection", autospec=True) as transport:
             conn = transport.return_value

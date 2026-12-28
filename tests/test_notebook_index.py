@@ -11,7 +11,7 @@ import accounts
 
 class NotebookIndexTest(unittest.TestCase):
     def test_delta_and_restore_do_not_replace_the_homework_history(self):
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, SHITI_DATA_DIR=directory), \
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=directory), \
                 patch.object(accounts, "ITERATIONS", 2):
             accounts._owner_change("add", "student", "synthetic notebook phrase")
             uid = accounts.authenticate("student", "synthetic notebook phrase")[0]

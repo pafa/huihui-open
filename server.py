@@ -66,6 +66,10 @@ class Handler(BaseHTTPRequestHandler):
     def public(self):
         return getattr(self.server, "public", False)
 
+    @property
+    def offline(self):
+        return getattr(self.server, "offline", False)
+
     def log_request(self, code="-", size="-"):
         # Local terminal logs can also end up in issue reports. Omit user URLs and queries.
         method = self.command if self.command in ("GET", "HEAD", "POST", "PUT", "DELETE") else "OTHER"
@@ -165,7 +169,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(200, self.session_info(user, token), self.session_cookie(token))
 
     def session_info(self, user, token=None):
-        setup = {} if self.public else {"localSetup": True, "offline": getattr(self.server, "offline", False)}
+        setup = {} if self.public else {"localSetup": True, "offline": self.offline}
         if not user:
             return {**setup, "userId": None, "username": None, "configured": accounts.has_accounts()}
         # A domain-separated, 128-bit label for tab drafts. Only the validated
@@ -246,8 +250,10 @@ class Handler(BaseHTTPRequestHandler):
                 payload = self.body(65536)
                 if accounts.get_session(token) != user:
                     raise TutorError(401, "请先登录。")
+                if self.offline and not (action and payload.get("action") == "dismiss"):
+                    raise TutorError(409, "当前为离线模式，请启用模型后再提交批改。")
                 batch = (batch_work.change if action else batch_work.create)(uid, bid, payload)
-                if batch["status"] in ("queued", "processing"):
+                if not self.offline and batch["status"] in ("queued", "processing"):
                     batch_work.start()
                 return self.send_json(200, {"batch":batch})
             raise TutorError(405, "不支持此操作。")
@@ -286,7 +292,9 @@ class Handler(BaseHTTPRequestHandler):
             first = next((turn for turn in item["events"] if turn["mode"] == "solve"), None)
             if first and not first.get("reply") and not first.get("error") and not item.get("sourceConversationId"):
                 solve_saved(uid, item["id"], first["id"], {"mode":"solve", "fromSavedTurn":True},
-                            background=True, progress=True)
+                            background=True, progress=True, offline=self.offline)
+                if self.offline:
+                    item = accounts.get_record(uid, item["id"])
             return self.send_json(200, {"record":item})
         if verb == "GET" and path == "/api/records":
             if detail := self.headers.get("X-Notebook-Item"):
@@ -310,7 +318,7 @@ class Handler(BaseHTTPRequestHandler):
                 if cursor is not None and cursor != "0" and not CURSOR.fullmatch(cursor):
                     raise TutorError(400, "请重新连接这段回答。")
                 result = saved_status(uid, *status.groups(), cursor=cursor,
-                                      progress=self.headers.get("X-Notebook-Progress") == "1")
+                                      progress=self.headers.get("X-Notebook-Progress") == "1", offline=self.offline)
                 if cursor is not None and accounts.get_session(token) != user:
                     raise TutorError(401, "请先登录。")
                 return self.send_json(200, result)
@@ -361,7 +369,7 @@ class Handler(BaseHTTPRequestHandler):
                 if images and material["mode"] == "solve":
                     material["allowDiscussion"] = accounts.notebook_kind(uid, rid) != "question"
             result = solve_saved(uid, rid, eid, material,
-                                 background=self.public or progress, progress=progress)
+                                 background=self.public or progress, progress=progress, offline=self.offline)
             if result is None:
                 return self.send_json(202, {"state": "pending", "delivery": "progress"} if progress else {"state": "pending"})
             return self.send_json(200, result)
@@ -400,7 +408,7 @@ class Handler(BaseHTTPRequestHandler):
                         if (turn["id"] in requested and requested[turn["id"]] == turn.get("recentRequestedAt")
                                 and not turn.get("reply") and not turn.get("error")):
                             solve_saved(uid, key, turn["id"], {"mode":turn["mode"], "fromSavedTurn":True},
-                                        background=True, progress=True)
+                                        background=True, progress=True, offline=self.offline)
             elif kind == "records" and verb == "DELETE":
                 accounts.delete_record(uid, key)
             elif kind == "pictures" and verb == "PUT":
@@ -497,7 +505,7 @@ def main():
     parser = argparse.ArgumentParser(description="启动会会本地服务")
     parser.add_argument("--port", type=int)
     parser.add_argument("--open", action="store_true")
-    parser.add_argument("--public", action="store_true", help="为可信的本机 Cloudflare 代理提供服务，需设置 SHITI_PUBLIC_HOST")
+    parser.add_argument("--public", action="store_true", help="为可信的本机 Cloudflare 代理提供服务，需设置 HUIHUI_OPEN_PUBLIC_HOST")
     parser.add_argument("--lan-ip", help="在指定局域网 IPv4 提供 HTTPS")
     parser.add_argument("--cert", help="设备信任的局域网 TLS 证书")
     parser.add_argument("--key", help="TLS 证书的私钥路径")

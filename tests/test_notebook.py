@@ -16,7 +16,7 @@ class NotebookTest(unittest.TestCase):
     def setUp(self):
         store = tempfile.TemporaryDirectory()
         self.addCleanup(store.cleanup)
-        self.enter_patch(patch.dict(os.environ, SHITI_DATA_DIR=store.name))
+        self.enter_patch(patch.dict(os.environ, HUIHUI_OPEN_DATA_DIR=store.name))
         self.enter_patch(patch.object(accounts, 'ITERATIONS', 100))
         accounts._owner_change('add', 'student', 'sample notebook phrase')
         self.uid = accounts.authenticate('student', 'sample notebook phrase')[0]

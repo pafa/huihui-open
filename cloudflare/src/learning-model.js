@@ -129,7 +129,7 @@ async function boundedJSON(response, limit) {
 
 async function request(env, path, payload, { timeout, limit, preview, structured, allowUnphased, attempt, readImages }) {
   const chat = nativeMode(env) ? null : chatConfig(env);
-  if (nativeMode(env) ? !env.OPENAI_API_KEY : env.SHITI_PROVIDER !== "compatible" || !chat) {
+  if (nativeMode(env) ? !env.OPENAI_API_KEY : env.HUIHUI_OPEN_PROVIDER !== "compatible" || !chat) {
     throw issue(503, "not_configured", "模型服务尚未配置，请联系管理员。");
   }
   if (chat && attempt?.fields) {

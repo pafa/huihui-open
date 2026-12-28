@@ -1,0 +1,5 @@
+{
+  "audience": "internal",
+  "text": "归集开源版 0.14.1 更新记录，同步 Worker 包版本，标明模型自检的起始版本。",
+  "bump": "patch"
+}

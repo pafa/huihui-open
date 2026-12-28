@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {pendingDelivery, pendingMessage, queuedTurnIds, requestJSON, requestTime, saveRecordTurns} from "../web/study.js";
+import {practiceFailure, pendingDelivery, pendingMessage, queuedTurnIds, requestJSON, requestTime, saveRecordTurns} from "../web/study.js";
 import {confirmTabUser} from "../web/session-data.js";
 
 test("turn progress distinguishes a receipt from model execution", () => {
@@ -140,4 +140,14 @@ test("a new question that is still unadmitted keeps its ID and original submissi
   assert.deepEqual(notices,["正在等待提交，有空位后会自动再试。"]);
   assert.equal(result.data.saved,false);
   assert.match(result.data.error,/暂未提交/);
+});
+
+test("practice failures explain next steps without showing raw model or private material", () => {
+  assert.match(practiceFailure("模型返回格式不符合要求，请检查模型能力或重试。"), /JSON/);
+  assert.match(practiceFailure("这道练习只换了表面条件"), /太相似/);
+  assert.match(practiceFailure("模型服务的凭据或访问权限不可用"), /权限/);
+  assert.match(practiceFailure("额度不足"), /稍后/);
+  assert.match(practiceFailure("当前为离线模式"), /启用/);
+  assert.equal(practiceFailure("<private>"), practiceFailure(undefined));
+  assert.doesNotMatch(practiceFailure("格式 <private>"), /private/);
 });

@@ -1,43 +1,76 @@
 # 备份、恢复与首次导入
 
-本页命令从项目根目录运行，适用于 macOS 和 Linux 上的 Bash 或 Zsh。只在自己控制的设备和实例上操作。开始前确认目标目录和环境，任一步失败就停在该步。
+**使用本机 Python 版，只需阅读[本机快照](#本机快照)。** 如果自己部署了 Cloudflare Worker，请看[首次导入](#首次导入)、[加密归档](#加密归档)和[恢复到另一个实例](#恢复到另一个实例)。本机与云端的题本互相独立。
 
-| 要做的事 | 工具 | 数据范围 |
-| --- | --- | --- |
-| 给本机题本留一份可恢复的副本 | [本机快照](#本机快照) | 单个 SQLite 文件，清除登录会话，保留账号和学习资料 |
-| 第一次启用自己的 Worker | [首次导入](#首次导入) | 新建空题本和登录限流库，交互添加自己的首个账号 |
-| 保存云端实例，演练离线恢复 | [加密归档](#加密归档) | 两个数据库和版本清单，包括会话、私有题图及回收站 |
-| 从归档恢复到全新 Worker | [恢复到另一个实例](#恢复到另一个实例) | 保留原有版本日期与构建绑定 |
+准备 Python 3.9 或更新版本，在包含 `server.py` 的项目目录打开 Bash 或 Zsh 终端。分步运行命令，遇到错误先停下。
 
-**所有快照都属于私有数据。** 清除登录会话后仍有密码校验信息、学习记录和图片。不要把快照、口令文件、修复计划、命令回执或账号清单附到公开问题中。工具拒绝将备份与恢复结果写到源码树内，已忽略的 `.local/` 目录除外。建议选用仓库外的私有加密存储，并把恢复口令分开保管。
+**备份含密码校验信息、学习记录和图片。** 请使用仓库外的私有加密存储。不要公开快照、密钥、账号清单或命令回执。
 
 ## 本机快照
 
-确认当前终端的 `HUIHUI_OPEN_DATA_DIR` 与应用相同。未设置时沿用[应用的默认数据目录](../accounts.py)。以下命令新建一个私有保存目录，使用 SQLite 备份接口得到一致性快照，再检查数据库完整性和外键。
+### 1. 选定要备份的题本
+
+选下面一种方式设置 `NOTEBOOK`，然后在同一个终端完成后续步骤。
+
+**备份已有题本时**，在启动会会时使用的环境中运行下面两行。Mac 默认目录是 `~/Library/Application Support/HuihuiOpen/`，Linux 是 `~/.local/share/huihui-open/`。
+
+```bash
+NOTEBOOK="$(python3 -B -c 'from accounts import data_directory; print(data_directory())')" &&
+printf '将备份 %s/shiti.sqlite3\n' "$NOTEBOOK"
+```
+
+如果只在启动命令里指定过 `HUIHUI_OPEN_DATA_DIR`，请把 `NOTEBOOK` 改为当时的绝对路径。按[快速开始](../README.md#快速开始)做过一次性试用，可以在原终端运行 `NOTEBOOK="${DEMO_DIR:?}"`。核对路径后跳到第 2 步。
+
+**从零演练时**，用下面的命令创建临时题本，按提示输入虚构账号和独立密码。密码需要输入两遍，输入时不显示字符。
+
+```bash
+NOTEBOOK="$(mktemp -d)" &&
+HUIHUI_OPEN_DATA_DIR="${NOTEBOOK:?}" python3 -B accounts.py add
+```
+
+看到「账号已更新」后，启动临时题本。
+
+```bash
+HUIHUI_OPEN_DATA_DIR="${NOTEBOOK:?}" HUIHUI_OPEN_PROVIDER=offline python3 -B server.py --port 0
+```
+
+端口 `0` 让系统选空闲端口。用浏览器无痕窗口打开终端打印的本机地址，登录并提交一道虚构题目，如「2 加 3 等于多少」。离线时会保存问题，暂时没有 AI 解答。确认能找到题目后，按 `Ctrl+C` 停止演练服务，在同一终端继续。
+
+### 2. 建立并检查快照
 
 ```bash
 umask 077
-VAULT="$(mktemp -d "$HOME/huihui-backup.XXXXXXXX")"
-python3 -B scripts/backup.py create "$VAULT/notebook.sqlite3"
+VAULT="$(mktemp -d "$HOME/huihui-backup.XXXXXXXX")" &&
+HUIHUI_OPEN_DATA_DIR="${NOTEBOOK:?}" python3 -B scripts/backup.py create "${VAULT:?}/notebook.sqlite3" &&
 python3 -B scripts/backup.py check "$VAULT/notebook.sqlite3"
 ```
 
-请记下保存目录。单库快照是**明文**文件，创建时只删除副本里的登录会话，原题本上的浏览器仍然保持登录。文件不含浏览器中的草稿、外部密钥或云端登录限流库。
+看到「备份完整性检查通过」后，记下输出文件所在的目录。快照可以在服务运行时创建。它是**明文**文件，保留账号、题图、学习记录和回收站，移除副本中的登录会话。原服务的登录不受影响。浏览器草稿、模型配置和云端登录限流库不在快照中。
 
-将快照还原到尚不存在的目录，再用独立的数据目录和端口验证。若要启动恢复的副本，请显式设置 <code>HUIHUI_OPEN_PROVIDER=offline</code>，避免已有配置把历史题图或待处理任务发往模型服务。
+### 3. 在新目录恢复并登录
+
+继续用同一终端。若换了终端，请先将 `VAULT` 设为刚才记下的目录绝对路径。不要预先创建 `recovered` 目录。工具拒绝覆盖现有文件或恢复目录。
 
 ```bash
-python3 -B scripts/backup.py restore "$VAULT/notebook.sqlite3" "$VAULT/recovered"
+python3 -B scripts/backup.py restore "${VAULT:?}/notebook.sqlite3" "$VAULT/recovered" &&
 HUIHUI_OPEN_DATA_DIR="$VAULT/recovered" python3 -B accounts.py list
 ```
 
-选择一个未占用的本机端口，用全新的浏览器配置登录恢复副本。核对账号、一个有图片的题目、练习和回收站。恢复出的副本可能包含待处理任务，演练时不要提供真实模型密钥。单库恢复后需要重新登录。重复指定同一个输出文件或恢复目录会失败。
+核对账号及启用状态，随后离线启动副本，避免历史题目和未完成的任务发往模型服务。
+
+```bash
+HUIHUI_OPEN_DATA_DIR="${VAULT:?}/recovered" HUIHUI_OPEN_PROVIDER=offline python3 -B server.py --port 0
+```
+
+打开新的无痕窗口，访问这次打印的地址。用**备份时的账号和密码**重新登录，核对题目、原图、练习和回收站。按 `Ctrl+C` 停止。
+
+若要继续使用恢复副本，每次启动与[管理账号](../README.md#账号数据与备份)都要指定同一份 `HUIHUI_OPEN_DATA_DIR`。默认启动仍会打开原题本。确认前保留原题本和快照。
 
 ## 首次导入
 
 完成[自托管准备](cloudflare.md)，为自己的空实例开启有时限的迁移通道。以下步骤会使用正在运行的 Wrangler 中继。即使本机地址为 `127.0.0.1`，中继也会把操作送到你选择的**远程** Worker。只想离线体验时，请停在本机快照部分。
 
-在第二个终端进入项目根目录，核对下列值。不同终端通常不共享新设置的变量。
+在第二个终端进入项目根目录，逐一设置并核对下列变量。用 `变量名="值"` 赋值，不要在等号两边加空格。只传私有目录路径，不复制密钥内容。
 
 | 变量 | 值 |
 | --- | --- |
@@ -53,9 +86,14 @@ HUIHUI_OPEN_DATA_DIR="$VAULT/recovered" python3 -B accounts.py list
 ```bash
 umask 077
 SOURCE="${PRIVATE_DIR:?}/initial"
-python3 -B scripts/cloud_migrate.py init --target "$SOURCE"
-HUIHUI_OPEN_DATA_DIR="$SOURCE" python3 -B accounts.py add
-python3 -B scripts/cloud_migrate.py preflight --source "$SOURCE"
+python3 -B scripts/cloud_migrate.py init --target "$SOURCE" &&
+HUIHUI_OPEN_DATA_DIR="${SOURCE:?}" python3 -B accounts.py add
+```
+
+完成开户后再检查导入源。
+
+```bash
+python3 -B scripts/cloud_migrate.py preflight --source "${SOURCE:?}"
 ```
 
 核对 `integrity` 为 `true`，`accounts` 为预期数量且至少为 1。第一次演练的题目、图片和会话数量应为 0。不要用本机单库快照替代完整的双库目录。
@@ -67,6 +105,7 @@ python3 -B scripts/cloud_migrate.py preflight --source "$SOURCE"
 ```bash
 ENDPOINT=http://127.0.0.1:8790
 TRANSFER="$(python3 -c 'import uuid; print(uuid.uuid4())')"
+printf '本次操作编号 %s\n' "${TRANSFER:?}"
 relay=(--endpoint "$ENDPOINT" --scope "${WORKER_NAME:?}"
        --key-file "${PRIVATE_DIR:?}/migration.key" --transfer "$TRANSFER")
 python3 -B scripts/cloud_migrate.py status "${relay[@]}"
@@ -86,21 +125,23 @@ python3 -B scripts/cloud_migrate.py upload "${relay[@]}" --source "${SOURCE:?}"
 
 ```bash
 python3 -B scripts/cloud_migrate.py resume "${relay[@]}" \
-  --release "${RELEASE:?}" --host "${SITE_HOST:?}" --runtime "${RUNTIME:?}"
+  --release "${RELEASE:?}" --host "${SITE_HOST:?}" --runtime "${RUNTIME:?}" &&
 python3 -B scripts/cloud_migrate.py health \
   --release "$RELEASE" --host "$SITE_HOST" --runtime "$RUNTIME"
 ```
 
 应分别看到 `active` 为 `true` 和 `state` 为 `ready`。用刚创建的账号登录。后续部署新版本时，在已启用的实例上使用 `activate` 替代首次导入的 `resume`，同样传入完整版本、域名、指纹和新操作编号。已绑定运行指纹的版本不能换成另一份构建。
 
-只有确实需要管理账号时才单独开启管理窗口。管理凭据必须与迁移凭据独立。以下命令会在本机显示私有账号清单。
+回到第一个终端，[停止中继并收回迁移权限](cloudflare.md#关闭窗口)。
+
+若需**管理云端账号**，用 `ROLE=admin` 单独开启管理窗口，并在第二个终端更新 `PRIVATE_DIR`。管理密钥与迁移密钥必须独立。以下命令会在本机显示私有账号清单。
 
 ```bash
-python3 -B scripts/cloud_admin.py list --endpoint "$ENDPOINT" \
-  --scope "$WORKER_NAME" --key-file "${PRIVATE_DIR:?}/admin.key"
+python3 -B scripts/cloud_admin.py list --endpoint "${ENDPOINT:?}" \
+  --scope "${WORKER_NAME:?}" --key-file "${PRIVATE_DIR:?}/admin.key"
 ```
 
-完成后关闭中继，并按[自托管说明](cloudflare.md)收回维护权限。
+完成后回到第一个终端，[停止中继并收回维护权限](cloudflare.md#关闭窗口)。
 
 ## 加密归档
 
@@ -111,22 +152,31 @@ python3 -B scripts/cloud_admin.py list --endpoint "$ENDPOINT" \
 ```bash
 umask 077
 VAULT="$(mktemp -d "$HOME/huihui-vault.XXXXXXXX")"
-ARCHIVE="$VAULT/notebook.huihui"
+ARCHIVE="${VAULT:?}/notebook.huihui"
 TRANSFER="$(python3 -c 'import uuid; print(uuid.uuid4())')"
+printf '本次操作编号 %s\n' "${TRANSFER:?}"
 relay=(--endpoint http://127.0.0.1:8790 --scope "${WORKER_NAME:?}"
        --key-file "${PRIVATE_DIR:?}/migration.key" --transfer "$TRANSFER")
 python3 -B scripts/encrypted_backup.py create "${relay[@]}" \
-  --version "${RELEASE:?}" --archive "$ARCHIVE"
+  --version "${RELEASE:?}" --archive "${ARCHIVE:?}"
+```
+
+输入至少 16 字节的独立备份长口令，并与归档分开保管。无人值守任务可以使用当前用户私有的 `--passphrase-file` 文件，不要复用维护密钥。程序在恢复原实例写入后进行加密，再独立解密并校验一次。随后核对实例状态。
+
+```bash
 python3 -B scripts/cloud_migrate.py status "${relay[@]}"
 ```
 
-交互输入至少 16 字节的独立备份长口令。无人值守任务可以使用当前用户私有的 `--passphrase-file` 文件，不要复用维护密钥。程序在恢复原实例写入后进行加密，再独立解密并校验一次。检查状态中 `active` 为 `true`，`frozen` 为 `false`，确认后关闭维护通道。
+确认 `active` 为 `true` 且 `frozen` 为 `false` 后，[关闭维护通道](cloudflare.md#关闭窗口)。
 
-以下检查与恢复完全离线。恢复目录的父目录应只有当前用户可访问。
+以下检查与恢复完全离线。请分别运行，按提示输入备份口令。恢复目录的父目录应只有当前用户可访问。
 
 ```bash
 python3 -B scripts/encrypted_backup.py check --scope "${WORKER_NAME:?}" \
   --archive "${ARCHIVE:?}" --max-age-hours 24
+```
+
+```bash
 python3 -B scripts/encrypted_backup.py restore \
   --archive "$ARCHIVE" --target "${VAULT:?}/rehearsal"
 ```
@@ -135,7 +185,7 @@ python3 -B scripts/encrypted_backup.py restore \
 
 ## 恢复到另一个实例
 
-使用全新、未启用的目标。核对恢复目录中的版本清单及构建绑定，保留旧实例和原始归档。将 `SOURCE` 指向已验证的恢复目录，例如 `SOURCE="$VAULT/rehearsal"`。使用新实例对应的中继、密钥、域名和部署包信息，从上文第 2 步开始。若复用旧版本号，运行指纹必须匹配归档中的绑定。
+使用全新、未启用的目标。核对恢复目录中的版本清单及构建绑定，保留旧实例和原始归档。将 `SOURCE` 指向已验证的恢复目录，例如 `SOURCE="$VAULT/rehearsal"`。使用新实例对应的中继、密钥、域名和部署包信息，从「核对目标并上传」开始。若复用旧版本号，运行指纹必须匹配归档中的绑定。
 
 已有自托管双库也可在停止所有写入和后台任务后通过 `cloud_migrate.py snapshot --source <双库目录> --target <新目录>` 制作离线迁移副本。它保留会话和登录限流状态，只复制两个数据库。云端加密归档恢复后应直接使用包含版本清单的恢复目录。
 
@@ -143,8 +193,9 @@ python3 -B scripts/encrypted_backup.py restore \
 
 | 现象 | 处理 |
 | --- | --- |
+| 找不到数据库文件 | 核对 `NOTEBOOK` 所指目录下是否已有 `shiti.sqlite3`。临时设置的目录不会自动带到新终端 |
+| 恢复目录已经存在 | 选择另一个全新目录。先验证恢复结果，再决定是否切换到恢复副本 |
 | 维护通道返回 403 或 404 | 核对中继绑定、操作角色、密钥、授权截止时间和本机时钟。不要改用公开管理路径 |
 | 上传中断 | 以同一编号先查 `status`，保持来源不变并重试 `upload`。如需放弃，`abort` 只适用于从未开放的首次导入，执行会清除本次已导入的数据 |
 | 首次开放时校验失败 | 比对域名绑定、实例、版本、运行指纹以及是否仍处于维护状态，保留现场，避免重复创建操作 |
 | 导出后无法确认恢复写入 | 使用原操作编号查询 `status`。仅当确认为本次导出且原运行包仍在时，执行 `python3 -B scripts/cloud_migrate.py resume "${relay[@]}" --release "$RELEASE"`，再次核对 `frozen` 为 `false` |
-| 恢复目录已经存在 | 选择另一个全新目录。先验证恢复结果，再决定是否切换到恢复副本 |

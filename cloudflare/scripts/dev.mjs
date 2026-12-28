@@ -10,8 +10,9 @@ const port = Number(values.port);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("端口应在 1024 至 65535 之间。");
 const host = "127.0.0.1:" + port;
 const scope = "notebook-local-preview";
-const bindings = {PUBLIC_HOST:host, MIGRATION_SCOPE:scope, HUIHUI_OPEN_PROVIDER:"offline"};
+const bindings = {PUBLIC_HOST:host, MIGRATION_SCOPE:scope, TEMPORARY_PREVIEW:"1", HUIHUI_OPEN_PROVIDER:"offline"};
 let outboundService;
+let mode = "离线模式，保存提问但不生成解答。";
 if (values["model-file"]) {
   const file = await open(values["model-file"], constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   let input;
@@ -54,7 +55,9 @@ if (values["model-file"]) {
     return fetch(request.url, {method:request.method, headers, body:request.body,
       duplex:"half", redirect:"error", signal:request.signal});
   };
-  console.log("已启用模型服务，提交的内容可能发往", target.origin);
+  const model = compatible && input.HUIHUI_MODEL !== input.HUIHUI_API_KEY ? input.HUIHUI_MODEL : "";
+  const provider = compatible ? `兼容接口 ${model}`.trim() : "OpenAI 原生接口";
+  mode = `${provider}，提交的内容可能发往 ${target.origin} 并产生费用。`;
 }
 const modules = await compileWorker();
 // No persistence path. Miniflare owns the temporary directory and removes it on exit.
@@ -63,8 +66,9 @@ try {
   const {origin} = await runtime.ready;
   const account = await seedPreview(runtime, scope, origin);
   console.log("本机临时演示", origin, "（本地开发证书）");
+  console.log(mode);
   console.log("账号", account.username, "  本次密码", account.password);
-  console.log("只使用合成样本。Ctrl+C 结束演示并清理临时库。");
+  console.log("只用虚构题目。按 Ctrl+C 结束演示。重启会重置密码和题本，切换模型前请先复制题目。");
 } catch (error) {
   await runtime.dispose();
   throw error;

@@ -25,7 +25,8 @@ const versioned = /^\/assets\/([a-f0-9]{64})\/((?:vendor\/)?[a-zA-Z0-9_-][a-zA-Z
 const safe = new Set(["GET", "HEAD"]);
 
 function signedIn(session, env) {
-  return {...session, operationFeedback:true, offline:!configured(env), voiceEnabled:voiceEnabled(env)};
+  return {...session, operationFeedback:true, offline:!configured(env), voiceEnabled:voiceEnabled(env),
+    ...(env.TEMPORARY_PREVIEW === "1" ? {temporaryPreview:true} : {})};
 }
 
 function sessionCookie(token) {

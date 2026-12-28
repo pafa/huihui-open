@@ -74,10 +74,11 @@
 .batch-result .batch-viewer { position:sticky; top:calc(var(--header-height) + 14px); }
 .batch-figure { position:relative; display:grid; place-items:center; overflow:hidden; min-height:48px; border:1px solid var(--line); background:var(--paper); }
 .batch-figure img { display:block; width:100%; height:auto; }
-.batch-ink { position:absolute; border:1px solid #ac523bc9; pointer-events:none; }
-.batch-marker { position:absolute; left:0; top:0; pointer-events:auto; display:grid; place-items:center; min-width:24px; min-height:24px; padding:1px 5px; border:2px solid white; border-radius:50%; background:#953f2b; color:white; font:600 .75rem/1 var(--sans); box-shadow:0 1px 3px #39312a40; }
+.batch-ink { position:absolute; outline:1px solid #ac523bc9; outline-offset:2px; pointer-events:none; }
+.batch-marker { position:absolute; pointer-events:auto; display:grid; place-items:center; width:max-content; max-width:4rem; min-width:24px; min-height:24px; padding:1px 5px; border:2px solid white; border-radius:16px; background:#953f2b; color:white; font:600 .75rem/1 var(--sans); box-shadow:0 1px 3px #39312a40; }
 .batch-ink.is-current { outline:2px solid var(--action); background:#bd724110; }
 .batch-marker.is-current { outline:2px solid var(--ink); }
+.batch-marker:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
 .batch-page-controls { color:var(--muted); font-size:var(--text-meta); }
 .batch-page-controls button { width:40px; font-size:20px; }
 .batch-findings { grid-area:findings; min-width:0; }

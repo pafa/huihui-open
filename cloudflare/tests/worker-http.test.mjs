@@ -53,7 +53,7 @@ test("the actual public Worker serves its build, enforces its host and account, 
     const scope = "isolated-preview";
     let calls = 0;
     const app = localWorker({modules, directory:path.join(folder,scope),
-      bindings:{PUBLIC_HOST:"notebook.example", MIGRATION_SCOPE:scope, HUIHUI_OPEN_PROVIDER:"offline", OPENAI_API_KEY:"unused"},
+      bindings:{PUBLIC_HOST:"notebook.example", MIGRATION_SCOPE:scope, HUIHUI_OPEN_PROVIDER:"offline", TEMPORARY_PREVIEW:"1", OPENAI_API_KEY:"unused"},
       outboundService:() => { calls++; throw new Error("Unexpected preview traffic"); }});
     t.after(() => app.dispose());
     const account = await seedPreview(app, scope, origin);
@@ -64,6 +64,7 @@ test("the actual public Worker serves its build, enforces its host and account, 
     const user = await login.json();
     assert.equal(user.username,account.username);
     assert.equal(user.offline,true);
+    assert.equal(user.temporaryPreview,true);
     assert.equal(user.voiceEnabled,false);
     assert.match(login.headers.get("set-cookie"),/^__Host-huihui_open_session=.+; Secure$/);
     const headers = {Cookie:login.headers.get("set-cookie").split(";")[0], Origin:origin,

@@ -123,6 +123,7 @@ function showModelStatus(session) {
   const offline = session.offline === true;
   if (session.userId && !offline && session.voiceEnabled === true) document.body.classList.add('voice-enabled');
   else document.body.classList.remove('voice-enabled');
+  byId('preview-note').hidden = session.temporaryPreview !== true;
   byId('model-note').hidden = !offline;
   byId('model-setup').hidden = !offline || !session.localSetup;
   byId('account-setup').hidden = !session.localSetup;

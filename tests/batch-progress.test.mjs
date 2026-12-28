@@ -2,7 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {awaitingReport,elapsedClock,elapsedText,homeworkProgress,pauseReason,statusText,historyStatus,updateBatchWatch,replyKey} from '../web/batches.js';
 import {openPhotoDraft} from '../web/photo-drafts.js';
-import {recheckSummary} from '../web/batches.js';
+import {markerPosition,recheckSummary} from '../web/batches.js';
+
+test('answer labels sit outside small answers and stay on the page near its edges',()=>{
+  const outside='calc(100% + 9px)';
+  assert.deepEqual(markerPosition([.25,.49,.02,.02]),{left:outside,top:'50%',transform:'translateY(-50%)'});
+  assert.deepEqual(markerPosition([.97,.96,.03,.04]),{right:outside,bottom:'0'});
+  assert.deepEqual(markerPosition([.02,.01,.92,.05]),{left:'0',top:outside});
+  assert.deepEqual(markerPosition([.03,.94,.96,.06]),{right:'0',bottom:outside});
+  assert.deepEqual(markerPosition([0,0,1,1]),{left:'4px',top:'4px'});
+});
 
 for (const [kind,verb] of [['exam','核对'],['homework','批改']]) {
   test(kind+' uses the reported count before the first result, during work, and during retries', () => {

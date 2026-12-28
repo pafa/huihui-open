@@ -20,7 +20,7 @@
   font:100%/var(--leading-body) var(--sans); background:var(--ground); color:var(--body);
 }
 /* Keep the entry and composer chrome independent of the full study font shards. */
-:where(.skip-link,.site-header,.landing-panel,.login-panel,#boot,#model-note,#app-nav,#mobile-bar,#home) {
+:where(.skip-link,.site-header,.landing-panel,.login-panel,#boot,#model-note,#preview-note,#app-nav,#mobile-bar,#home) {
   --sans:"Huihui Entry","Source Han Sans SC","思源黑体","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --display:var(--sans);
   font-family:var(--sans);
@@ -46,6 +46,7 @@ a { color:inherit }
 #guest-nav a { display:inline-flex; align-items:center; justify-content:center; min-height:40px; border-radius:8px; padding:5px 14px; background:var(--soft); font-size:var(--text-ui); text-decoration:none }
 #guest-nav a:hover { background:var(--line) }
 main { min-width:0; outline:0 }
+#preview-note { margin:10px 0; padding:8px 14px; font-size:var(--text-ui); border-left:3px solid var(--action); color:var(--body); }
 #model-note { margin-block:10px; padding-inline:14px; border-radius:var(--radius-control); background:var(--soft); color:var(--body); font-size:var(--text-ui) }
 #model-note summary { display:flex; align-items:center; justify-content:space-between; gap:4px 12px; min-height:44px; padding-block:8px; cursor:pointer; list-style:none }
 #model-note summary::-webkit-details-marker { display:none }

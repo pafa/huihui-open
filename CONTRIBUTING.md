@@ -2,6 +2,18 @@
 
 最有用的反馈是一道能稳定复现问题的合成题、一组最少的操作和明确的预期结果。请先检查是否涉及学生隐私、付费凭据或安全问题，有此风险时按[安全说明](SECURITY.md)处理。
 
+## 从 GitHub 开始
+
+日常使用请从[发布页](https://github.com/pafa/huihui-open/releases/latest)下载。开发需要 Git 历史。要贡献代码时，先在 GitHub 建立自己的 Fork，再克隆到本机。只做本地验证时可直接运行以下命令。
+
+```bash
+git clone https://github.com/pafa/huihui-open.git
+cd huihui-open
+git switch -c improve-first-run
+```
+
+检查 `git remote -v` 和 `git status -sb`。准备推送时确认目标是你有权限使用的仓库和自己的任务分支。避免在公开讨论中粘贴含凭据的地址或本机路径。
+
 ## 准备隔离环境
 
 使用 Python 3.12、Node.js 24、npm 和 Git。用单独的工作目录开发，每次变更聚焦一个问题。下列命令从仓库根目录运行。
@@ -12,10 +24,10 @@ npm --prefix cloudflare ci --ignore-scripts --no-audit --no-fund
 git config --local core.hooksPath .githooks
 ```
 
-单独试用时，以下命令使用临时题本和独立端口。选择一个尚未占用的端口，在全新浏览器配置下打开。首次启动输入虚构账号。关闭程序后，临时目录仍在，请自行保管或清理。
+单独试用时，以下命令使用临时题本和独立端口。选择一个尚未占用的端口，在全新浏览器配置下手动打开终端显示的地址。首次启动输入虚构账号。关闭程序后，临时目录仍在，请自行保管或清理。若要测试模型向导，请使用独立系统用户或隔离的 HOME，单独更换数据目录不会切换模型设置。
 
 ```bash
-HUIHUI_OPEN_PROVIDER=offline HUIHUI_OPEN_DATA_DIR="$(mktemp -d)" python3 -B scripts/launch.py local --port 8756
+HUIHUI_OPEN_PROVIDER=offline HUIHUI_OPEN_DATA_DIR="$(mktemp -d)" python3 -B scripts/launch.py local --port 8756 --no-browser
 ```
 
 ## 修改与验证
@@ -56,3 +68,12 @@ python3 -B scripts/check.py
 ```
 
 发布维护者可用 `python3 -B scripts/changelog.py pending` 查看未归集的片段。版本索引维护在 `changelog/releases.json`，运行 `python3 -B scripts/changelog.py build` 生成页面数据。候选版本的日期保留为空。
+
+## 交付一个可以复验的改动
+
+1. 提交前在本机运行 `python3 -B scripts/check.py`，再从新检出中复查受影响的步骤。运行 `--test` 诊断真实模型要先获得调用权限，不要把付费验证加进普通 CI。
+2. 在 Pull Request 中写清改动前后的行为、复现步骤、系统和版本、测试结果与未验证范围。更新设置、文档或交互时，同时核对新用户第一次使用和已有用户升级两种情况。
+3. 提供界面证据时用虚构题目和独立浏览器。移除个人账号、网址中的标识、密钥、日志和其他窗口信息。涉及安全问题请使用[私下报告流程](SECURITY.md#报告问题)。
+4. 合入前等待评审和 [GitHub Actions](https://github.com/pafa/huihui-open/actions/workflows/check.yml) 通过。公开版本应能从发布页匿名下载、校验和解压。检查 README 的所有命令与附件版本一致，尤其注意开发分支新增的选项。
+
+**维护版本记录时**，以 GitHub Release 的实际发布日期为准。旧的正式版不能继续显示为「发布候选」。当前 GitHub 发布使用 `vX.Y.Z`，不要把源码发布与某个自托管服务的上线标签混用。

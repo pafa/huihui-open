@@ -108,6 +108,12 @@ def load_settings():
         return
     with os.fdopen(fd, "rb") as stream:
         _private(os.fstat(fd), stat.S_IFREG | 0o600)
-        settings = json.loads(stream.read(16384))
+        raw = stream.read(16385)
+        try:
+            if len(raw) > 16384:
+                raise ValueError()
+            settings = json.loads(raw)
+        except (ValueError, RecursionError):
+            raise ValueError("模型配置无法读取，请重新运行 python3 -B scripts/configure.py。") from None
     validate_file(settings)
     os.environ.update(settings)

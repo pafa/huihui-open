@@ -435,16 +435,22 @@ def _structured_result(raw, schema):
                 raise ValueError()
         return result
     except (TypeError, ValueError, RecursionError):
-        raise TutorError(502, "这次回答格式不完整，请再试一次。") from None
+        raise TutorError(502, "这次回答格式不完整，请再试一次。", model_category="invalid_output") from None
+
+
+def practice_packet(raw):
+    """Validate the complete response before using or diagnosing a practice task."""
+    packet = _structured_result(raw, PRACTICE_SCHEMA)
+    if not all(packet.values()):
+        raise TutorError(502, "练习题或参考解答不完整，请重新准备。", model_category="invalid_output")
+    return packet
 
 
 def prepare_practice(data):
     context = {key: data[key] for key in ("mode", "question", "history", "previousPracticeQuestions", "practiceNumber") if key in data}
     # Only publish the question after the private solution and rubric have been validated together.
     raw = model_output(tutor_instruction(data), context, data.get("images", []), PRACTICE_SCHEMA, reasoning="xhigh")
-    packet = _structured_result(raw, PRACTICE_SCHEMA)
-    if not all(packet.values()):
-        raise TutorError(502, "练习题或参考解答不完整，请重新准备。")
+    packet = practice_packet(raw)
     previous = data.get("previousPracticeQuestions")
     if previous is None:
         prefix = "同类练习："
@@ -517,7 +523,7 @@ def reply(data, *, on_delta=None, reasoning=None, practice_followup=False):
         json.dumps(response, ensure_ascii=False).encode("utf-8")
         return response
     except ValueError:
-        raise TutorError(502, "这次回答格式不完整，请再试一次。") from None
+        raise TutorError(502, "这次回答格式不完整，请再试一次。", model_category="invalid_output") from None
 
 
 def model_output(instructions, material, photos, output_schema=None, *, on_delta=None, reasoning=None, max_images=MAX_IMAGES, stream_batch=False):

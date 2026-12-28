@@ -183,6 +183,7 @@
 .mastery button { min-height:44px; }
 .mastery small { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
 .question-tools .practice-library { display:contents; }
+.question-tools .practice-failure { order:1; flex-basis:100%; margin-top:6px; color:var(--ink); }
 .question-tools .study-practice-action { margin-top:12px; min-height:44px; padding-inline:12px; }
 .question-tools .practice-index { order:2; flex-basis:100%; margin-top:6px; justify-content:start; align-items:start; }
 .practice-index a { gap:6px; min-height:44px; text-decoration:none; }

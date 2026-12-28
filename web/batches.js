@@ -171,6 +171,21 @@ export function replyKey(batchKey,action,itemId) {
   return batchKey+'.response.'+action+'.'+encodeURIComponent(itemId);
 }
 
+export function markerPosition([x,y,width,height]) {
+  // Coordinates are fractions of the original page, including in the zoom view.
+  // Keep the button outside short answers and anchor it away from page edges.
+  const right=1-x-width, below=1-y-height;
+  const horizontal=x>right?'right':'left', vertical=y>below?'bottom':'top';
+  const outside='calc(100% + 9px)';
+  if (Math.max(x,right)>=.25) {
+    if (Math.min(y,below)>.15) return {[horizontal]:outside,top:'50%',transform:'translateY(-50%)'};
+    return {[horizontal]:outside,[vertical]:'0'};
+  }
+  if (Math.max(y,below)>=.15) return {[horizontal]:'0',[vertical]:outside};
+  // A nearly full-page box leaves no reliable outside space for a button.
+  return {[horizontal]:'4px',[vertical]:'4px'};
+}
+
 export function recheckSummary(item) {
   const last=item.rechecks?.at(-1);
   if (!last) return '';
@@ -617,6 +632,7 @@ export function createBatchPages(session, refreshBook) {
       const btn=document.createElement('button');
       btn.type='button';
       btn.className='batch-marker';
+      Object.assign(btn.style,markerPosition(it.box));
       const rect=document.createElement('div');
       rect.className='batch-ink';
       rect.style.left=(it.box[0]*100)+'%';

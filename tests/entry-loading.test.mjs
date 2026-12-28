@@ -147,6 +147,20 @@ test('a signed-in visitor can read the offline instructions without losing the r
   assert.equal(node('landing').querySelectorAll('.landing-start')[0].firstChild.textContent, '回到解题台');
 });
 
+test('a disposable Worker notebook warns about data loss even when a model is enabled', async t => {
+  const {node, lookups, window} = await entry(t, {search:'?about'});
+  const session = {userId:'demo', draftCycle:'e'.repeat(32), temporaryPreview:true};
+  lookups.shift()(session);
+  await settle();
+  assert.equal(node('preview-note').hidden, false);
+  assert.equal(node('model-note').hidden, true);
+  window.dispatchEvent(new Event('shiti-check-session'));
+  lookups.shift()({...session, temporaryPreview:undefined, offline:true});
+  await settle();
+  assert.equal(node('preview-note').hidden, true);
+  assert.equal(node('model-note').hidden, false);
+});
+
 test('voice controls require explicit access on a signed-in, online session', async t => {
   const {lookups, window} = await entry(t, {search:'?about'});
   const student = {userId:'synthetic', draftCycle:'c'.repeat(32)};

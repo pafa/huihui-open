@@ -77,6 +77,18 @@ export async function nextPracticeId(recordId, predecessor = "") {
 }
 const verdictLabels = new Map([["correct","答对了"],["partial","部分正确"],["wrong","还没答对"],["uncertain","需要补充"]]);
 
+// Keep upstream payloads and private practice material out of the student UI.
+export function practiceFailure(error) {
+  if (/格式|返回的回答不完整|参考解答不完整|结构化/.test(error)) {
+    return "模型没有按要求给出完整练习。请联系部署者检查模型的 JSON 输出能力。";
+  }
+  if (/重复|只换了/.test(error)) return "新练习和原题太相似，请重试换一道。";
+  if (/凭据|访问权限|登录/.test(error)) return "模型暂不可用，请联系部署者检查登录和访问权限。";
+  if (/额度|限流|过于频繁/.test(error)) return "模型服务限流或额度不足，请稍后再试。";
+  if (/离线/.test(error)) return "生成练习需要模型服务，启用后请刷新重试。";
+  return "同类题尚未生成，可以重试。";
+}
+
 export function practiceFeedback(event) {
   const verdict = event.reply?.verdict;
   if (event.reveal || !verdictLabels.has(verdict)) return {title:event.reveal ? "参考解答" : "批改反馈"};
@@ -1487,7 +1499,7 @@ export function initStudy({ home, detail, book, trash, onNavigate, onCount, user
 
   function pending(event) {
     if (modelOffline() && !running.has(event.id) && !deliveryIssues.has(event.id)) {
-      return `<div class="study-retry" role="status">当前为离线模式，暂不生成回答。启用模型后，请刷新页面再试。</div>`;
+      return `<div class="study-retry" role="status">当前为离线模式，暂不生成回答。启用模型后，请在原题本里刷新重试。</div>`;
     }
     if (running.has(event.id)) return `<div class="pending-answer"><p role="status" class="study-loading"${partialAnswers.has(event.id) ? " hidden" : ""}>${activeMessage(event) || (event.reveal ? "正在打开参考解答…" : liveMessage[event.mode])}<span aria-hidden="true" data-elapsed="${escape(event.id)}">${elapsed(event.id)}</span></p>
       <div class="study-prose answer-preview" data-answer-preview="${escape(event.id)}" aria-busy="true"${partialAnswers.has(event.id) ? "" : " hidden"}>${displayText(partialAnswers.get(event.id) || "", true)}</div><small${partialAnswers.has(event.id) ? " hidden" : ""}>可以先看其他题，回答会存回这里。</small></div>`;
@@ -1671,7 +1683,9 @@ export function initStudy({ home, detail, book, trash, onNavigate, onCount, user
       `<a href="${routeHash("detail", item.id, turn.id)}" data-open-practice="${escape(turn.id)}">${practiceLabel(index + 1)}<small>${status.get(turn.id) || "未作答"}</small></a>`
     ] : []);
     const history = links.length > 2 ? `<details class="practice-history"><summary>更早的 ${links.length - 2} 题</summary><div>${links.slice(0,-2).reverse().join("")}</div></details>` : "";
-    return create + (links.length ? `<div class="practice-index">${links.slice(-2).reverse().join("")}${history}</div>` : "");
+    const issue = canGenerate && state === "retry"
+      ? '<span class="practice-failure study-caption" role="status">' + escape(practiceFailure(pending.error)) + '</span>' : "";
+    return create + issue + (links.length ? `<div class="practice-index">${links.slice(-2).reverse().join("")}${history}</div>` : "");
   }
 
   async function startPractice(id) {
@@ -2003,7 +2017,7 @@ export function initStudy({ home, detail, book, trash, onNavigate, onCount, user
         const notice = detail.querySelector("[data-practice-notice]");
         const {practices, state} = practiceEntry(item);
         if (notice) notice.textContent = event.reply ? practiceLabel(practices.findIndex(turn => turn.id === event.id) + 1) + "已生成" :
-          state === "retry" ? "同类题尚未生成，可以重试。" : activeMessage(event) || "同类题正在生成。";
+          state === "retry" ? "" : activeMessage(event) || "同类题正在生成。";
       }
     } else if (view === "detail" && current !== item.id || view === "home") renderRecent();
     else render();
